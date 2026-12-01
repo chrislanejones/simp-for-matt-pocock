@@ -53,6 +53,7 @@
   var css = document.createElement("link");
   css.rel = "stylesheet";
   css.href = new URL("assets/search.css", ROOT).href;
+  css.setAttribute("data-keep", "");   // survives player.js page swaps
   document.head.appendChild(css);
 
   function lower(s) { return (s || "").toLowerCase(); }
@@ -155,6 +156,7 @@
         if (r) go(r, e.ctrlKey || e.metaKey);
       }
     });
+    dialog.setAttribute("data-keep", "");
     document.body.appendChild(dialog);
   }
 
@@ -245,7 +247,8 @@
     var href = new URL(p.u, ROOT).href;
     if (newTab) { window.open(href, "_blank", "noopener"); return; }
     close();
-    location.href = href;
+    // player.js swaps pages in place while audio plays; otherwise a normal load.
+    if (window.sfmpNavigate) window.sfmpNavigate(href); else location.href = href;
   }
 
   function open() {
@@ -276,18 +279,24 @@
   });
   window.addEventListener("resize", function () { if (dialog && dialog.open) { frame(); render(); } });
 
+  // Runs on load, and again after player.js swaps in a new page ("sfmp:page").
   function boot() {
+    var own = document.querySelectorAll("[data-search-open]:not(.sk-trigger)");
+    Array.prototype.forEach.call(document.querySelectorAll(".sk-trigger"), function (t) { if (own.length) t.remove(); });
     var triggers = document.querySelectorAll("[data-search-open]");
     if (!triggers.length) {
       var b = el("button", "sk-trigger", "[ ctrl+k ]");
       b.type = "button";
       b.setAttribute("aria-label", "Search the site (Ctrl+K)");
       b.setAttribute("data-search-open", "");
+      b.setAttribute("data-keep", "");
       document.body.appendChild(b);
       triggers = [b];
     }
     var mac = /Mac|iPhone|iPad/.test(navigator.platform || navigator.userAgent);
     Array.prototype.forEach.call(triggers, function (t) {
+      if (t.hasAttribute("data-sk-bound")) return;
+      t.setAttribute("data-sk-bound", "");
       // "cmd+k" is one character shorter; the trailing space keeps ASCII
       // layouts around the trigger lined up.
       if (mac && t.textContent.indexOf("ctrl+k") !== -1) {
@@ -299,4 +308,5 @@
   }
   if (document.readyState === "loading") document.addEventListener("DOMContentLoaded", boot);
   else boot();
+  document.addEventListener("sfmp:page", boot);
 })();

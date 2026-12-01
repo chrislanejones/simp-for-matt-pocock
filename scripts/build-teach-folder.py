@@ -80,7 +80,8 @@ def lesson_row(track, slug, title, base):
     link = f'<a href="{href}">{esc(title)}</a>'
     if sec is None:
         return row(len(title), link)
-    label = f"[ >  {mmss(sec)} ]"
+    t = mmss(sec)
+    label = f"[ >  {t} ]" if len(t) == 4 else f"[ > {t} ]"   # always 11 characters
     # Listen button sits at the right edge, 2 spaces in from the border.
     gap = INNER - 2 - len(title) - len(label)
     assert gap >= 2, f"title too long for a listen button: {title}"
@@ -92,12 +93,18 @@ def lesson_row(track, slug, title, base):
 
 
 def track_rows(name, slug, lessons, refs):
-    rows = [text_row(name)]
-    for title, base in lessons:
-        rows.append(lesson_row(name, slug, title, base))
-    for title, base in refs:
-        t = f"Reference: {title}"
-        rows.append(row(len(t), f'<a class="reference" href="learn/{slug}/reference/{base}.html">{esc(t)}</a>'))
+    """Track name with its reference sheet on the same row, then one row per lesson."""
+    title, base = refs[0]
+    label = "[ reference ]"
+    gap = INNER - 2 - len(name) - len(label)
+    ref = (f'<a class="ref" href="learn/{slug}/reference/{base}.html" '
+           f'aria-label="Reference: {esc(title)}" title="Reference: {esc(title)}">{label}</a>')
+    rows = [row(len(name) + gap + len(label), esc(name) + " " * gap + ref)]
+    for t, b in lessons:
+        rows.append(lesson_row(name, slug, t, b))
+    for t, b in refs[1:]:
+        t = f"Reference: {t}"
+        rows.append(row(len(t), f'<a class="reference" href="learn/{slug}/reference/{b}.html">{esc(t)}</a>'))
     rows.append(blank())
     return rows
 
@@ -110,7 +117,6 @@ def teach_folder():
         "   ______________",
         ' _/ <h1 id="teach-heading">/teach</h1>       \\_______________________________________________',
         "/                                                                |",
-        blank(),
         row(17, '<button type="button" class="search-open" data-search-open aria-label="Search the site (Ctrl+K)">[ ctrl+k ] search</button>'),
         blank(),
     ]
@@ -122,16 +128,19 @@ def teach_folder():
         # lines. Without JavaScript every page shows; with it, only the .on page does.
         pad = f'<span class="filler">' + (blank() + "\n") * filler + "</span>" if filler else ""
         text += f'<span class="teach-page{on}" data-page="{n}">' + "\n".join(rows) + "\n" + pad + "</span>"
+    bottom = "|" + "_" * 64 + "|"
     if len(pages) > 1:
+        # The pager is drawn into the bottom border. Without JavaScript the plain border shows.
         prev, nxt = "[ < prev ]", "[ next > ]"
-        mid = f"page 1 of {len(pages)}"
-        gap = INNER - 2 - len(prev) - len(nxt) - len(mid)
+        mid = f" page 1 of {len(pages)} "
+        gap = 64 - 4 - len(prev) - len(nxt) - len(mid)
         left, right = gap // 2, gap - gap // 2
-        pager = (f'<button type="button" class="pg-prev" aria-label="Previous page of tracks" disabled>{esc(prev)}</button>'
-                 + " " * left + f'<span class="pg-num" aria-live="polite">{mid}</span>' + " " * right
-                 + f'<button type="button" class="pg-next" aria-label="Next page of tracks">{esc(nxt)}</button>')
-        text += f'<span class="pager">{row(INNER - 2, pager)}\n{blank()}\n</span>'
-    text += "|________________________________________________________________|"
+        pager = ("|__" + f'<button type="button" class="pg-prev" aria-label="Previous page of tracks" disabled>{esc(prev)}</button>'
+                 + "_" * left + f'<span class="pg-num" aria-live="polite">{mid}</span>' + "_" * right
+                 + f'<button type="button" class="pg-next" aria-label="Next page of tracks">{esc(nxt)}</button>' + "__|")
+        text += f'<span class="pager">{pager}</span><span class="plain-bottom">{bottom}</span>'
+    else:
+        text += bottom
     return '<div class="folder" data-pages="%d">' % len(pages) + text + "</div>"
 
 

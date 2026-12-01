@@ -1,19 +1,26 @@
-/* ASCII audio player for assets/player.js. Own colors, like search.css. */
+/* ASCII audio player for assets/player.js. Own colors, like search.css.
+ * Where it sits:
+ *   default ............ bottom center (home page, mid-size lesson pages)
+ *   lessons >= 1440px .. bottom-right card in the empty margin
+ *   phones <= 760px .... sticky full-width bar, about the bottom eighth
+ * --ap-reserve tells player.js whether the page must leave room for it.
+ */
 .ap {
-  --ap-paper: #fffef9; --ap-ink: #1a1a19; --ap-muted: #6b6861; --ap-accent: #8a3324;
+  --ap-paper: #fffef9; --ap-ink: #1a1a19; --ap-muted: #6b6861; --ap-accent: #8a3324; --ap-reserve: 1;
   position: fixed; left: 50%; bottom: 10px; z-index: 30; transform: translateX(-50%);
-  max-width: calc(100vw - 12px); padding: 10px 14px; overflow: hidden;
+  max-width: calc(100vw - 12px); padding: 10px 12px; overflow: hidden;
   background: var(--ap-paper); color: var(--ap-ink); box-shadow: 0 10px 36px rgba(0, 0, 0, .28);
   font-family: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
-  font-size: min(2.05vw, 14px); line-height: 1.55;
+  font-size: 13px; line-height: 1.5;
 }
 @media (prefers-color-scheme: dark) {
   .ap { --ap-paper: #1d1d22; --ap-ink: #e8e4db; --ap-muted: #a9a49a; --ap-accent: #e08a72; box-shadow: 0 10px 36px rgba(0, 0, 0, .6); }
 }
 .ap[hidden] { display: none; }
+.ap-in { width: fit-content; margin: 0 auto; }
 .ap-line { display: block; white-space: pre; }
 .ap-art { color: var(--ap-muted); }
-.ap-head { color: var(--ap-accent); }
+.ap-track { color: var(--ap-accent); }
 .ap button { font: inherit; color: var(--ap-accent); background: none; border: 0; padding: 0; margin: 0; cursor: pointer; white-space: pre; }
 .ap button:hover { text-decoration: underline; text-underline-offset: 3px; }
 .ap button:focus-visible, .ap-bar:focus-visible { outline: 2px solid var(--ap-accent); outline-offset: 2px; }
@@ -21,7 +28,19 @@
 .ap-time { color: var(--ap-muted); font-variant-numeric: tabular-nums; }
 .ap-bar { cursor: pointer; color: var(--ap-accent); }
 .ap-bar .rest { color: var(--ap-muted); }
+h1[tabindex="-1"]:focus { outline: none; }   /* focus moves here after an in-place page swap */
 .ap-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
-body.ap-open { padding-bottom: 9.5em; }
-@media (max-width: 480px) { .ap { bottom: 4px; padding: 8px 8px; font-size: 2.15vw; } }
+
+/* Lesson and reference pages leave 8rem at the bottom already; make sure the player fits in it. */
+body.ap-open { padding-bottom: max(8rem, calc(var(--ap-h, 0px) + 1rem)); }
+
+/* Wide lesson pages: a card in the right-hand margin, out of the text's way. */
+@media (min-width: 1440px) {
+  body:not(.home) .ap { left: auto; right: 24px; bottom: 32px; transform: none; font-size: 12px; --ap-reserve: 0; }
+}
+/* Phones: sticky bar across the bottom. */
+@media (max-width: 760px) {
+  .ap { left: 0; right: 0; bottom: 0; transform: none; max-width: none; padding: 6px 2vw calc(6px + env(safe-area-inset-bottom));
+    font-size: min(3.6vw, 14px); line-height: 1.35; box-shadow: 0 -6px 24px rgba(0, 0, 0, .25); }
+}
 @media print { .ap { display: none !important; } }

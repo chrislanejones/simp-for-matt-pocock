@@ -32,6 +32,7 @@
     .pager { display: none; }
     .js .pager { display: inline; }
     .js .teach-page:not(.on) { display: none; }
+    .js .plain-bottom { display: none; }
     .filler { display: none; }
     .js .filler { display: inline; }
     @media (prefers-color-scheme: dark) {
@@ -39,27 +40,28 @@
     }
     /* Large screens: title and portrait on the left, folders on the right. */
     @media (min-width: 1280px) {
-      main { width: min(100% - 64px, 2200px); min-height: 100vh; margin: 0 auto; padding: 32px 0;
+      main { width: min(100% - 64px, 2200px); min-height: calc(100vh - var(--ap-h, 0px)); margin: 0 auto; padding: 32px 0;
         display: grid; grid-template-columns: auto auto; justify-content: center; align-items: center; column-gap: clamp(24px, 3.5vw, 120px); }
-      .ascii { margin: 0; font-size: min(0.92vw, calc((100vh - 64px) / 69.5), 20px); }
+      .ascii { margin: 0; font-size: min(0.92vw, calc((100vh - 64px - var(--ap-h, 0px)) / 69.5), 20px); }
       .side { align-items: flex-start; gap: 28px; }
       nav { margin: 0; }
-      .folder { font-size: max(11px, min(1.02vw, calc((100vh - 72px) / 68.5), 18px)); line-height: 1.6; }
+      .folder { font-size: max(11px, min(1.02vw, calc((100vh - 72px - var(--ap-h, 0px)) / 57.5), 18px)); line-height: 1.6; }
     }
     /* Short laptop screens: the 11px floor kicks in, so tighten the rows instead. */
     @media (min-width: 1280px) and (max-height: 860px) { .folder { line-height: 1.42; } .side { gap: 20px; } main { padding: 20px 0; } }
+    /* The player is fixed at the bottom; the home page makes room for it exactly, so nothing scrolls. */
+    body.home.ap-open { padding-bottom: var(--ap-h, 0px); }
     @media (max-width: 480px) { main { margin-top: 24px; } .ascii { margin-bottom: 32px; } }
   </style>
   <link rel="icon" href="favicon.svg" type="image/svg+xml">
   <link rel="icon" href="favicon.ico" sizes="48x48">
   <link rel="apple-touch-icon" href="apple-touch-icon.png">
   <script>document.documentElement.classList.add("js")</script>
-  <link rel="stylesheet" href="assets/player.css">
   <script src="assets/search.js" defer></script>
   <script src="assets/player.js" defer></script>
   <script src="assets/pager.js" defer></script>
 </head>
-<body>
+<body class="home">
   <main>
     <pre class="ascii" role="img" aria-label="Simp for Matt Pocock, with an ASCII portrait of Matt Pocock">                ____    ___   __  __   ____        _____    ___    ____
                / ___|  |_ _| |  \/  | |  _ \      |  ___|  / _ \  |  _ \
@@ -128,30 +130,24 @@
       <div class="folder" data-pages="2">   ______________
  _/ <h1 id="teach-heading">/teach</h1>       \_______________________________________________
 /                                                                |
-|                                                                |
 |  <button type="button" class="search-open" data-search-open aria-label="Search the site (Ctrl+K)">[ ctrl+k ] search</button>                                             |
 |                                                                |
-<span class="teach-page on" data-page="1">|  UI Components                                                 |
+<span class="teach-page on" data-page="1">|  UI Components                                  <a class="ref" href="learn/ui-components/reference/component-map.html" aria-label="Reference: UI component map" title="Reference: UI component map">[ reference ]</a>  |
 |  <a href="learn/ui-components/lessons/0001-large-to-small.html">Large to small: where a component comes from</a>     <button type="button" class="listen" data-src="learn/ui-components/audio/0001-large-to-small.mp3" data-title="Large to small: where a component comes from" data-track="UI Components" data-time="7:02" aria-label="Listen to Large to small: where a component comes from, 7 minutes 2 seconds">[ &gt;  7:02 ]</button>  |
 |  <a href="learn/ui-components/lessons/0002-one-source-of-truth.html">One source of truth, and where it lives</a>          <button type="button" class="listen" data-src="learn/ui-components/audio/0002-one-source-of-truth.mp3" data-title="One source of truth, and where it lives" data-track="UI Components" data-time="9:03" aria-label="Listen to One source of truth, and where it lives, 9 minutes 3 seconds">[ &gt;  9:03 ]</button>  |
 |  <a href="learn/ui-components/lessons/0003-variants.html">Variants: one component, many looks</a>              <button type="button" class="listen" data-src="learn/ui-components/audio/0003-variants.mp3" data-title="Variants: one component, many looks" data-track="UI Components" data-time="7:02" aria-label="Listen to Variants: one component, many looks, 7 minutes 2 seconds">[ &gt;  7:02 ]</button>  |
-|  <a class="reference" href="learn/ui-components/reference/component-map.html">Reference: UI component map</a>                                   |
 |                                                                |
-|  Page Memory                                                   |
+|  Page Memory                                    <a class="ref" href="learn/page-memory/reference/session-cache.html" aria-label="Reference: Page memory with sessionStorage" title="Reference: Page memory with sessionStorage">[ reference ]</a>  |
 |  <a href="learn/page-memory/lessons/0001-pages-that-remember.html">Pages that remember</a>                              <button type="button" class="listen" data-src="learn/page-memory/audio/0001-pages-that-remember.mp3" data-title="Pages that remember" data-track="Page Memory" data-time="8:52" aria-label="Listen to Pages that remember, 8 minutes 52 seconds">[ &gt;  8:52 ]</button>  |
-|  <a class="reference" href="learn/page-memory/reference/session-cache.html">Reference: Page memory with sessionStorage</a>                    |
 |                                                                |
-|  ADR Best Use Cases                                            |
+|  ADR Best Use Cases                             <a class="ref" href="learn/adr-best-use-cases/reference/adr-or-pr.html" aria-label="Reference: ADR or PR?" title="Reference: ADR or PR?">[ reference ]</a>  |
 |  <a href="learn/adr-best-use-cases/lessons/0001-when-an-adr-earns-its-place.html">When an ADR earns its place</a>                      <button type="button" class="listen" data-src="learn/adr-best-use-cases/audio/0001-when-an-adr-earns-its-place.mp3" data-title="When an ADR earns its place" data-track="ADR Best Use Cases" data-time="6:34" aria-label="Listen to When an ADR earns its place, 6 minutes 34 seconds">[ &gt;  6:34 ]</button>  |
-|  <a class="reference" href="learn/adr-best-use-cases/reference/adr-or-pr.html">Reference: ADR or PR?</a>                                         |
 |                                                                |
-|  Engine in a Worker                                            |
+|  Engine in a Worker                             <a class="ref" href="learn/engine-in-worker/reference/boundary-crossing.html" aria-label="Reference: Crossing the worker boundary" title="Reference: Crossing the worker boundary">[ reference ]</a>  |
 |  <a href="learn/engine-in-worker/lessons/0001-what-crosses-the-line.html">What crosses the line?</a>                           <button type="button" class="listen" data-src="learn/engine-in-worker/audio/0001-what-crosses-the-line.mp3" data-title="What crosses the line?" data-track="Engine in a Worker" data-time="8:06" aria-label="Listen to What crosses the line?, 8 minutes 6 seconds">[ &gt;  8:06 ]</button>  |
-|  <a class="reference" href="learn/engine-in-worker/reference/boundary-crossing.html">Reference: Crossing the worker boundary</a>                       |
 |                                                                |
-</span><span class="teach-page" data-page="2">|  AI Guardrails                                                 |
-|  <a href="learn/ai-guardrails/lessons/0001-lethal-trifecta.html">The lethal trifecta</a>                             <button type="button" class="listen" data-src="learn/ai-guardrails/audio/0001-lethal-trifecta.mp3" data-title="The lethal trifecta" data-track="AI Guardrails" data-time="10:09" aria-label="Listen to The lethal trifecta, 10 minutes 9 seconds">[ &gt;  10:09 ]</button>  |
-|  <a class="reference" href="learn/ai-guardrails/reference/guardrail-mechanics.html">Reference: Guardrail mechanics</a>                                |
+</span><span class="teach-page" data-page="2">|  AI Guardrails                                  <a class="ref" href="learn/ai-guardrails/reference/guardrail-mechanics.html" aria-label="Reference: Guardrail mechanics" title="Reference: Guardrail mechanics">[ reference ]</a>  |
+|  <a href="learn/ai-guardrails/lessons/0001-lethal-trifecta.html">The lethal trifecta</a>                              <button type="button" class="listen" data-src="learn/ai-guardrails/audio/0001-lethal-trifecta.mp3" data-title="The lethal trifecta" data-track="AI Guardrails" data-time="10:09" aria-label="Listen to The lethal trifecta, 10 minutes 9 seconds">[ &gt; 10:09 ]</button>  |
 |                                                                |
 <span class="filler">|                                                                |
 |                                                                |
@@ -164,12 +160,7 @@
 |                                                                |
 |                                                                |
 |                                                                |
-|                                                                |
-|                                                                |
-|                                                                |
-</span></span><span class="pager">|  <button type="button" class="pg-prev" aria-label="Previous page of tracks" disabled>[ &lt; prev ]</button>              <span class="pg-num" aria-live="polite">page 1 of 2</span>               <button type="button" class="pg-next" aria-label="Next page of tracks">[ next &gt; ]</button>  |
-|                                                                |
-</span>|________________________________________________________________|</div>
+</span></span><span class="pager">|__<button type="button" class="pg-prev" aria-label="Previous page of tracks" disabled>[ &lt; prev ]</button>_____________<span class="pg-num" aria-live="polite"> page 1 of 2 </span>______________<button type="button" class="pg-next" aria-label="Next page of tracks">[ next &gt; ]</button>__|</span><span class="plain-bottom">|________________________________________________________________|</span></div>
     </nav>
     <aside class="info-wrap" aria-labelledby="about-heading">
       <div class="folder info">   ______________

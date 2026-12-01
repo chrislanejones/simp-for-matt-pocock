@@ -72,6 +72,6 @@
 | Engine in a Worker | [What crosses the line?](learn/engine-in-worker/lessons/0001-what-crosses-the-line.html) |
 | AI Guardrails | [The lethal trifecta](learn/ai-guardrails/lessons/0001-lethal-trifecta.html) |
 
-[Open the learning site](https://chrislanejones.github.io/simp-for-matt-pocock/) for interactive lessons and references, or open `index.html` locally. Every lesson has a listen button on the home page. The narration is read by Emma (Microsoft Edge text-to-speech, through my local smart-voice tool), and the transcripts sit next to each MP3 in `learn/<track>/audio/`.
+[Open the learning site](https://chrislanejones.github.io/simp-for-matt-pocock/) for interactive lessons and references, or open `index.html` locally. Every lesson has a listen button on the home page, and the player keeps going while you move between pages. The narration is read by Emma (Microsoft Edge text-to-speech, through my local smart-voice tool), and the transcripts sit next to each MP3 in `learn/<track>/audio/`.
 
 To add a lesson's audio, run `scripts/make-audio.sh learn/<track>/lessons/<lesson>.html`. Then add it to `TRACKS` in `scripts/build-teach-folder.py` and run that script to redraw the folders.
