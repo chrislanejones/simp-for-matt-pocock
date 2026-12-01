@@ -29,6 +29,9 @@
     { t: "The state trap: hover is not a prop", k: "section", g: "UI Components", u: "learn/ui-components/lessons/0003-variants.html#state", w: "hover pressed disabled focus css" },
 
     { t: "Pages that remember", k: "lesson", g: "Page Memory", u: "learn/page-memory/lessons/0001-pages-that-remember.html", w: "sessionStorage persist cache back button restore react useEffect hydration" },
+    { t: "A player that survives the click", k: "lesson", g: "Page Memory", u: "learn/page-memory/lessons/0002-a-player-that-survives-the-click.html", w: "audio player persistent pushState popstate fetch swap soft navigation autoplay sessionStorage restore" },
+    { t: "Two layers: don't leave, come back", k: "section", g: "Page Memory", u: "learn/page-memory/lessons/0002-a-player-that-survives-the-click.html#two", w: "audio player page memory" },
+    { t: "Keeping a player across pages", k: "section", g: "Page Memory", u: "learn/page-memory/reference/session-cache.html#player", w: "audio player reference" },
     { t: "Page memory with sessionStorage", k: "reference", g: "Page Memory", u: "learn/page-memory/reference/session-cache.html", w: "recipe readSession writeSession checkedAgo api" },
     { t: "The problem: Back threw your work away", k: "section", g: "Page Memory", u: "learn/page-memory/lessons/0001-pages-that-remember.html#problem", w: "unmount state lost" },
     { t: "The helper: 42 lines", k: "section", g: "Page Memory", u: "learn/page-memory/lessons/0001-pages-that-remember.html#helper", w: "session-cache.ts envelope prefix try catch" },

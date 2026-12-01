@@ -29,6 +29,7 @@ TRACKS = [
     ], [("UI component map", "component-map")]),
     ("Page Memory", "page-memory", [
         ("Pages that remember", "0001-pages-that-remember"),
+        ("A player that survives the click", "0002-a-player-that-survives-the-click"),
     ], [("Page memory with sessionStorage", "session-cache")]),
     ("ADR Best Use Cases", "adr-best-use-cases", [
         ("When an ADR earns its place", "0001-when-an-adr-earns-its-place"),

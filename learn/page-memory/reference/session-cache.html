@@ -6,6 +6,7 @@
 <title>Reference · Page memory with sessionStorage</title>
 <link rel="stylesheet" href="../assets/lesson.css">
 <link rel="stylesheet" href="../assets/practice.css">
+<link rel="stylesheet" href="../../../assets/ascii.css">
 <link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
 <link rel="icon" href="../../../favicon.ico" sizes="48x48">
 <link rel="apple-touch-icon" href="../../../apple-touch-icon.png">
@@ -13,6 +14,7 @@
 <script src="../../../assets/player.js" defer></script>
 </head>
 <body class="reference">
+<a class="home-link" href="../../../index.html">&lt; /teach</a>
 <header class="masthead">
   <p class="eyebrow"><span>Page Memory</span><span class="sep">·</span><span>Reference</span></p>
   <h1>Page memory with sessionStorage</h1>
@@ -79,6 +81,24 @@
 <tr><td>Older than the caller's max age</td><td class="verdict">Ignored (still stored)</td></tr>
 <tr><td>Storage blocked or full</td><td class="verdict">Fresh, no error</td></tr>
 </tbody></table></div>
+<h2 id="player">Keeping a player across pages</h2>
+<div class="tablewrap"><table>
+<thead><tr><th scope="col">Layer</th><th scope="col">How</th><th scope="col">Covers</th></tr></thead>
+<tbody>
+<tr><td>Don't leave</td><td>Catch same-site link clicks: <code>fetch</code>, swap <code>&lt;body&gt;</code> (keep <code>[data-keep]</code>), <code>pushState</code>; swap again on <code>popstate</code></td><td>Clicks, Back, Forward, search results</td></tr>
+<tr><td>Come back</td><td>Envelope in <code>sessionStorage</code> with a <code>saved</code> stamp, 6 hr max age, restored after load</td><td>Reload, links to non-HTML files</td></tr>
+<tr><td>Bookmark</td><td>Position per MP3 in <code>localStorage</code></td><td>New tabs, days later</td></tr>
+</tbody></table></div>
+<div class="tablewrap"><table>
+<thead><tr><th scope="col">Event, while playing</th><th scope="col">Player</th></tr></thead>
+<tbody>
+<tr><td>Link to another page here</td><td class="verdict">Never stops</td></tr>
+<tr><td>Back / Forward</td><td class="verdict">Never stops</td></tr>
+<tr><td>Reload</td><td class="verdict">Returns paused (autoplay rule)</td></tr>
+<tr><td>New tab</td><td class="verdict">Closed; listen resumes at the bookmark</td></tr>
+</tbody></table></div>
+<p class="small">Gate the save here too: while a resume jump is pending, save the pending time, not <code>currentTime</code>. Lesson: <a href="../lessons/0002-a-player-that-survives-the-click.html">A player that survives the click</a>. Sources: <a href="https://developer.mozilla.org/en-US/docs/Web/API/History/pushState">MDN pushState</a>, <a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/popstate_event">MDN popstate</a>, <a href="https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Autoplay">MDN autoplay</a>.</p>
+
 <p class="small">Lifetime rules: <a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/sessionStorage">MDN sessionStorage</a>. Size limit, 5 MiB per origin: <a href="https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria">MDN storage quotas</a>. Lesson: <a href="../lessons/0001-pages-that-remember.html">Pages that remember</a>.</p>
 </main>
 </body>

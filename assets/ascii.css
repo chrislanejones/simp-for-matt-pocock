@@ -1,0 +1,118 @@
+/* ASCII treatment for every lesson and reference page, matching the home page.
+ * Loaded after each track's lesson.css, so it only restyles; the markup stays
+ * the same. Boxes are drawn like a terminal printout: a "+-[ label ]-----" rule
+ * on top, a "+-------" rule underneath, and the right side left open.
+ */
+:root {
+  --mono: ui-monospace, "SF Mono", "Cascadia Mono", Menlo, Consolas, "Liberation Mono", monospace;
+  --serif: var(--mono);
+  --sans: var(--mono);
+  --dash: "--------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------";
+  --equals: "========================================================================================================================================================================================================";
+}
+
+body { font-family: var(--mono); font-size: 15px; line-height: 1.7; max-width: 48rem; }
+h1, h2, h3, .standfirst, .eyebrow, p.lead { font-family: var(--mono); font-style: normal; letter-spacing: 0; }
+
+/* ---- rules made of characters ---- */
+.rule-top, .rule-bottom { display: block; white-space: nowrap; overflow: hidden; color: var(--ink-faint); font-weight: 400; letter-spacing: 0; text-transform: none; }
+
+/* ---- way home ---- */
+.home-link { display: inline-block; margin: 0 0 1.4rem; font-size: .85rem; text-decoration: none; }
+.home-link:hover { text-decoration: underline; background: none; }
+
+/* ---- masthead ---- */
+.masthead { border-bottom: 0; padding-bottom: 0; margin-bottom: 2rem; }
+.eyebrow { font-size: .78rem; letter-spacing: .04em; color: var(--ink-faint); gap: .4rem; }
+.eyebrow span:not(.sep)::before { content: "[ "; }
+.eyebrow span:not(.sep)::after { content: " ]"; }
+.eyebrow .sep { display: none; }
+h1 { font-size: 1.55rem; line-height: 1.3; font-weight: 700; margin: 0 0 .3rem; }
+h1::after { content: var(--equals); display: block; white-space: nowrap; overflow: hidden; color: var(--ink-faint); font-weight: 400; font-size: 15px; line-height: 1.4; margin-top: .3rem; }
+.standfirst { font-size: .98rem; color: var(--ink-soft); line-height: 1.65; }
+.standfirst::before { content: "> "; color: var(--accent); }
+
+/* ---- section nav as [ buttons ] ---- */
+body > nav { font-family: var(--mono); font-size: 0; line-height: 2; }   /* hides the " · " separators */
+body > nav a { font-size: .82rem; margin-right: 1.2ch; }
+body > nav a { text-decoration: none; white-space: nowrap; }
+body > nav a::before { content: "[ "; color: var(--ink-faint); }
+body > nav a::after { content: " ]"; color: var(--ink-faint); }
+body > nav a:hover { background: none; text-decoration: underline; }
+
+/* ---- headings ---- */
+h2 { font-size: 1rem; font-weight: 700; letter-spacing: 0; text-transform: none; color: var(--ink); border-bottom: 0; padding-bottom: 0; margin: 3rem 0 1rem; }
+h2::before { content: "## "; color: var(--accent); }
+h2::after { content: var(--dash); display: block; white-space: nowrap; overflow: hidden; color: var(--ink-faint); font-weight: 400; line-height: 1.2; }
+h3 { font-size: .95rem; font-weight: 700; margin: 2rem 0 .6rem; }
+h3::before { content: "### "; color: var(--accent); }
+p.lead { font-size: 1rem; }
+ul { list-style: none; padding-left: 2ch; }
+ul > li::before { content: "- "; margin-left: -2ch; color: var(--accent); }
+ol { padding-left: 3ch; }
+
+/* ---- code ---- */
+code { font-size: .92em; border-radius: 0; }
+pre { border: 0; border-radius: 0; background: transparent; padding: 0 0 0 2ch; font-size: .84rem; }
+pre::before, pre::after { display: block; white-space: nowrap; overflow: hidden; color: var(--ink-faint); margin-left: -2ch; }
+pre::before { content: "+-[ code ]" var(--dash); }
+pre::after { content: "+" var(--dash); }
+
+/* ---- tables ---- */
+table { font-size: .84rem; }
+caption { font-size: .8rem; }
+caption::before { content: "// "; }
+th { font-size: .76rem; letter-spacing: .02em; border-bottom: 1px dashed var(--ink-soft); }
+td { border-bottom: 1px dashed var(--rule); }
+tbody tr:last-child td { border-bottom: 1px dashed var(--ink-soft); }
+
+/* ---- boxes: callout, primary source, ask, score ---- */
+.callout, .primary-source, .ask, .score { position: relative; border: 0; border-radius: 0; background: transparent; padding: 0 0 0 2ch; margin: 0 0 1.8rem; }
+.callout::after, .primary-source::after, .ask::after, .score::after { content: "+" var(--dash); display: block; white-space: nowrap; overflow: hidden; color: var(--ink-faint); margin: .4rem 0 0 -2ch; }
+.callout .label, .primary-source .label { display: block; white-space: nowrap; overflow: hidden; margin: 0 0 .5rem -2ch; font-size: .8rem; letter-spacing: .06em; color: var(--accent); }
+.callout .label::before, .primary-source .label::before { content: "+-[ "; color: var(--ink-faint); }
+.callout .label::after, .primary-source .label::after { content: " ]" var(--dash); color: var(--ink-faint); }
+.callout { border-left: 0; }
+.primary-source .title { font-size: 1rem; }
+.ask::before, .score::before { content: "+-[ ask ]" var(--dash); display: block; white-space: nowrap; overflow: hidden; color: var(--ink-faint); margin: 0 0 .4rem -2ch; }
+.score::before { content: "+-[ score ]" var(--dash); }
+.score:not(.show) { display: none; }
+
+/* ---- quiz ---- */
+.q { border: 0; border-radius: 0; background: transparent; padding: 0 0 0 2ch; margin: 0 0 1.6rem; border-left: 1px dashed var(--rule); }
+.q[data-state="right"] { border-left: 2px solid var(--good); }
+.q[data-state="wrong"] { border-left: 2px solid var(--bad); }
+.q .qnum { font-size: .76rem; letter-spacing: .04em; }
+.q .qnum::before { content: "-- "; }
+.opts { gap: .3rem 1rem; }
+button { font-family: var(--mono); border-radius: 0; }
+.opts button, .actions button { border: 0; background: none; padding: .2rem 0; min-width: 0; font-size: .88rem; color: var(--accent); }
+.opts button::before, .actions button::before { content: "[ "; }
+.opts button::after, .actions button::after { content: " ]"; }
+.opts button:hover:not(:disabled) { text-decoration: underline; }
+.opts button.picked-right { color: var(--good); }
+.opts button.picked-right::before { content: "[x "; }
+.opts button.picked-wrong { color: var(--bad); }
+.opts button.picked-wrong::before { content: "[! "; }
+.opts button.reveal { color: var(--good); }
+.feedback { border-top: 0; font-size: .9rem; }
+.feedback::before { content: var(--dash); display: block; white-space: nowrap; overflow: hidden; color: var(--ink-faint); line-height: 1.2; margin-bottom: .4rem; }
+textarea { border: 1px dashed var(--ink-faint); border-radius: 0; font-family: var(--mono); font-size: .9rem; }
+label { font-family: var(--mono); font-size: .82rem; }
+
+/* ---- footer ---- */
+.lesson-foot { border-top: 0; font-family: var(--mono); font-size: .88rem; }
+.lesson-foot::before { content: var(--equals); display: block; white-space: nowrap; overflow: hidden; color: var(--ink-faint); margin-bottom: 1rem; }
+
+/* ---- the search trigger and player already draw their own ASCII; keep their buttons as they are ---- */
+.sk button, .ap button, .sk-trigger { font-family: var(--mono); }
+.sk-trigger { border: 1px dashed currentColor !important; padding: 4px 8px !important; font-size: 12px !important; color: var(--ink-faint) !important; }
+
+@media (max-width: 640px) {
+  body { font-size: 14px; padding: 2rem 1rem 8rem; }
+  h1 { font-size: 1.3rem; }
+}
+@media print {
+  .home-link { display: none; }
+  pre::before, pre::after, h2::after, h1::after { color: #999; }
+}

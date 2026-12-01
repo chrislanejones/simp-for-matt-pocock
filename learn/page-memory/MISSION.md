@@ -14,6 +14,7 @@ This is the working interpretation of Chris's request on 11-25-2026. Confirm or 
 - Predict what a page shows after Back, reload, a new tab, or blocked storage.
 - Pick the right pattern (snapshot, show stale then refresh, restore and refresh on demand) for a new page.
 - Add page memory to one more page using the recipe in the reference sheet.
+- Explain how this site's audio player keeps playing between pages, and which part of that is page memory.
 
 ## Constraints
 

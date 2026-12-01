@@ -67,7 +67,7 @@
 | Track | Start here |
 |---|---|
 | **UI Components** | [Large to small](learn/ui-components/lessons/0001-large-to-small.html), [One source of truth](learn/ui-components/lessons/0002-one-source-of-truth.html), [Variants](learn/ui-components/lessons/0003-variants.html), and a [printable component map](learn/ui-components/reference/component-map.html) |
-| Page Memory | [Pages that remember](learn/page-memory/lessons/0001-pages-that-remember.html) — live demo, quizzes, and [printable reference](learn/page-memory/reference/session-cache.html) |
+| Page Memory | [Pages that remember](learn/page-memory/lessons/0001-pages-that-remember.html) — live demo and quizzes, then [A player that survives the click](learn/page-memory/lessons/0002-a-player-that-survives-the-click.html) — how this site's audio keeps playing between pages. [Printable reference](learn/page-memory/reference/session-cache.html) |
 | ADR Best Use Cases | [When an ADR earns its place](learn/adr-best-use-cases/lessons/0001-when-an-adr-earns-its-place.html) — quiz, draft exercise, and [printable reference](learn/adr-best-use-cases/reference/adr-or-pr.html) |
 | Engine in a Worker | [What crosses the line?](learn/engine-in-worker/lessons/0001-what-crosses-the-line.html) |
 | AI Guardrails | [The lethal trifecta](learn/ai-guardrails/lessons/0001-lethal-trifecta.html) |

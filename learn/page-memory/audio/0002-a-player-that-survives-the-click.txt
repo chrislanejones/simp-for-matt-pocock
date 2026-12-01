@@ -1,0 +1,64 @@
+A player that survives the click.
+Page Memory, Lesson 02, 15 minutes.
+Press play on the home page, click into a lesson, and the audio keeps going. Is that page memory? Half of it is. This lesson takes the player on this site apart.
+Your win today: name the two layers that keep the player going, and predict what it does after a click, Back, a reload, or a new tab.
+Before you start. This builds on lesson 1: save to sessionStorage, stamp it with the time, read it after the page loads, and don't let the save run before the restore. The code here is this site's own assets slash player dot js, so you can open it and read along. Try it first: start any lesson's audio from the home page, then click around.
+
+Two layers, and only one is page memory.
+Don't leave. What it does: A click inside the site fetches the next page and swaps it in. The audio element is never thrown away. Page memory?: No. Nothing is saved, because nothing is lost.
+Come back. What it does: Every few seconds the player saves what's loaded and where it is. A real page load reads it back. Page memory?: Yes. The moves from lesson 1.
+Bookmark. What it does: Each MP3's position goes in localStorage, so a lesson picks up where you stopped, even days later. Page memory?: A cousin: it outlives the tab.
+The first layer does most of the work. Page memory is the backup for the moments when the browser really does throw the page away.
+
+Layer one: don't leave the page.
+Normally, clicking a link unloads the page, and every element on it goes, including a playing audio. So while the player is open, the player catches clicks on links to other pages of this site and does the navigation itself:
+1. Step: fetch() the next page and parse it with DOMParser. Why: Gets its HTML without leaving.
+2. Step: Add its stylesheets switched off (media="print"), and wait for them to load. Why: No flash of a half-styled page.
+3. Step: history.pushState() to the new URL. Why: The address bar, Back, and bookmarks all match.
+4. Step: Empty body, except elements marked data-keep, and move the new page's body in. Why: The player and the search box are data-keep, so they stay.
+5. Step: Remove the old styles, switch on the new ones, and run the new page's scripts. Why: Quizzes and demos wire themselves up again.
+6. Step: Scroll to the top (or the #anchor) and move focus to the new h1. Why: Screen readers hear that the page changed.
+Step 3 is what makes it look like a real navigation. MDN: "the browser won't attempt to load this URL after a call to pushState()" (MDN: pushState). So the URL changes and nothing reloads. Back needs one more piece. The popstate event fires when you press Back or Forward, but "just calling history.pushState() or history.replaceState() won't trigger a popstate event" (MDN: popstate). The player listens for it and swaps in whichever page the URL now points at.
+The code for this part is on the page.
+What swapping costs. The browser used to do all of this for you. Now it's your job. A script that runs twice binds its listeners twice, so player dot js checks window.sfmpPlayer and runs once. Relative links in head point at the wrong folder after the URL changes, and the favicon 404'd until the swap started resolving them against the new URL. If anything goes wrong, the player falls back to a normal page load.
+
+Layer two: come back after a real load.
+Some loads can't be caught: a reload, a typed URL, or a link to a file that isn't a page. For those, the player saves an envelope, just like lesson 1's helper:
+The code for this part is on the page.
+Store per tab. In the player: sessionStorage, so a second tab doesn't grab your player.
+Stamp, then expire on read. In the player: saved. Older than 6 hours is ignored.
+Read after load. In the player: restore() runs once the script has loaded.
+Gate the save. In the player: The pending check. See section 4.
+One thing restore can't do is start the sound. Browsers allow autoplay only in certain cases, for example when "the user has interacted with the site." Otherwise, play() returns a promise that "is rejected when playback fails to begin (such as if autoplay is denied)" (MDN: Autoplay guide). So after a reload the player tries, and if the browser says no, it shows [ > ] at the saved time and waits for one press. That's why layer one matters: a swap never needs permission, because the sound never stopped.
+
+The same bug, one more time.
+The first version of the restore had lesson 1's bug in a new form. After a reload:
+1. What happened: Restore set the source and asked to jump to 1:14 once the MP3's length was known. currentTime: 0.
+2. What happened: It tried play(), and the browser blocked it. currentTime: 0.
+3. What happened: That fired the save, which wrote at: 0 and wiped the bookmark. currentTime: 0.
+4. What happened: The length arrived, but the jump target had already been overwritten. currentTime: 0.
+It's the save beating the restore again. The fix is the same kind of gate: while a jump is still waiting, the save writes the waiting position instead of the live one.
+The code for this part is on the page.
+
+Practice.
+
+Predict the player.
+Each scenario starts with a lesson playing at 2:00 in this tab. Write a short reason, then choose.
+Quiz time. 5 questions. The choices are: Never stops playing, Back, but paused, or Starts from nothing.
+Question 1. You click "Variants" in the /teach folder.
+Question 2. Then you press the browser's Back button.
+Question 3. You press reload.
+Question 4. You click the "Mission" link at the bottom of a lesson. It points at MISSION dot md.
+Question 5. You paste the page's URL into a new tab.
+Pause here, and answer on the page. Write your reason first, then pick.
+
+Which layer did that?
+Quiz time. 3 questions. The choices are: Swap, don't leave, or Save, then restore.
+Question 1. After a click, keyboard focus lands on the new page's heading.
+Question 2. The player shows [ > ] at 1:14 and waits for you.
+Question 3. You pick a result from the Ctrl+K search, and the audio carries on.
+Pause here, and answer on the page. Write your reason first, then pick.
+Tomorrow, without this page: name both layers, say which one is page memory, and say why a reload comes back paused.
+Read next, primary source. History: pushState() method, MDN Web DocsThe one call that lets a page change its URL without leaving. Read its note on popstate, then open assets slash player dot js and find both.
+
+That's the end of the lesson. The quick reference sheet is linked at the bottom of the page. Bring any questions back to chat.

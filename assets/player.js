@@ -22,8 +22,6 @@
 
   var script = document.currentScript;
   var ROOT = script ? new URL("../", script.src) : new URL("./", location.href);
-  var W = 40;                              // characters between the side borders
-  var BAR = W - 6;
   var SPEEDS = [1, 1.25, 1.5, 2, 0.75];
   var POS = "sfmp:audio:";                 // localStorage: per-lesson position
   var STATE = "sfmp:player";               // sessionStorage: what's loaded, for full reloads
@@ -79,50 +77,88 @@
   function abs(src) { return new URL(src, location.href).href; }
 
   // ---- build the box once; updates only change text ----
+  // Two drawings of the same player: a 5-line one for phones and a 3-line one
+  // for wider screens. CSS shows one; every update writes to both.
   var box = el("section", "ap");
   box.hidden = true;
   box.setAttribute("aria-label", "Audio player");
   box.setAttribute("data-keep", "");
-  var inner = el("div", "ap-in");
 
-  var top = line();
-  var trackEl = el("span", "ap-track");
-  var topFill = art("");
-  var closeBtn = btn("[ x ]", "Close the player", close);
-  top.append(art("+-[ "), trackEl, topFill, closeBtn, art("-+"));
+  function makeSlider() {
+    var bar = el("span", "ap-bar");
+    bar.tabIndex = 0;
+    bar.setAttribute("role", "slider");
+    bar.setAttribute("aria-label", "Position");
+    bar.setAttribute("aria-valuemin", "0");
+    var done = el("span", "done"), rest = el("span", "rest");
+    bar.append(done, rest);
+    bar.addEventListener("click", function (e) {
+      var r = bar.getBoundingClientRect();
+      seek(((e.clientX - r.left) / r.width) * audio.duration);
+    });
+    bar.addEventListener("keydown", function (e) {
+      var step = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5, PageUp: 30, PageDown: -30 }[e.key];
+      if (step) { seek(audio.currentTime + step); e.preventDefault(); }
+      else if (e.key === "Home") { seek(0); e.preventDefault(); }
+      else if (e.key === "End") { seek(audio.duration); e.preventDefault(); }
+    });
+    return { el: bar, done: done, rest: rest };
+  }
 
-  var titleLine = line();
-  var title = el("span", "ap-title");
-  var time = el("span", "ap-time");
-  time.setAttribute("aria-hidden", "true");
-  titleLine.append(art("|  "), title, art(" "), time, art("  |"));
+  function controls() {
+    return {
+      play: btn("[ || ]", "Pause", toggle),
+      back: btn("[ -10 ]", "Back 10 seconds", function () { seek(audio.currentTime - 10); }),
+      fwd: btn("[ +10 ]", "Forward 10 seconds", function () { seek(audio.currentTime + 10); }),
+      speed: btn("[ 1x    ]", "Playback speed 1x", cycleSpeed),
+      close: btn("[ x ]", "Close the player", close)
+    };
+  }
 
-  var barLine = line();
-  var bar = el("span", "ap-bar");
-  bar.tabIndex = 0;
-  bar.setAttribute("role", "slider");
-  bar.setAttribute("aria-label", "Position");
-  bar.setAttribute("aria-valuemin", "0");
-  var barDone = el("span", "done"), barRest = el("span", "rest");
-  bar.append(barDone, barRest);
-  barLine.append(art("|  ["), bar, art("]  |"));
+  // Phones, 40 wide:
+  //   +-[ Track ]----------------------[ x ]-+
+  //   |  Title, cut to fit…      0:42/ 7:02  |
+  //   |  [=====>--------------------------]  |
+  //   |  [ || ] [ -10 ] [ +10 ] [ 1x    ]    |
+  //   +----------------------------------------+
+  function compact() {
+    var W = 40, c = controls(), L = { kind: "compact", W: W, BAR: W - 6, c: c, slider: makeSlider() };
+    L.track = el("span", "ap-track"); L.fill = art(""); L.title = el("span", "ap-title"); L.time = el("span", "ap-time");
+    L.time.setAttribute("aria-hidden", "true");
+    var root = el("div", "ap-in ap-compact"), a = line(), b = line(), d = line(), e = line(), f = line();
+    a.append(art("+-[ "), L.track, L.fill, c.close, art("-+"));
+    b.append(art("|  "), L.title, art(" "), L.time, art("  |"));
+    d.append(art("|  ["), L.slider.el, art("]  |"));
+    e.append(art("|  "), c.play, art(" "), c.back, art(" "), c.fwd, art(" "), c.speed, art(rep(" ", W + 2 - 35 - 1) + "|"));
+    f.append(art("+" + rep("-", W) + "+"));
+    root.append(a, b, d, e, f);
+    L.root = root;
+    L.titleW = W - 16;
+    return L;
+  }
 
-  var ctl = line();
-  var playBtn = btn("[ || ]", "Pause", toggle);
-  var backBtn = btn("[ -10 ]", "Back 10 seconds", function () { seek(audio.currentTime - 10); });
-  var fwdBtn = btn("[ +10 ]", "Forward 10 seconds", function () { seek(audio.currentTime + 10); });
-  var speedBtn = btn("[ 1x    ]", "Playback speed 1x", cycleSpeed);
-  ctl.append(art("|  "), playBtn, art(" "), backBtn, art(" "), fwdBtn, art(" "), speedBtn,
-    art(rep(" ", W + 2 - (3 + 6 + 1 + 7 + 1 + 7 + 1 + 9) - 1) + "|"));
+  // Wider screens, 88 wide:
+  //   +-[ Track / Title ]---------------------------------------------------[ x ]-+
+  //   |  [ || ] [ -10 ] [ +10 ] [ 1x    ]  [=======>--------------] 0:42/ 7:02  |
+  //   +----------------------------------------------------------------------------+
+  function wide() {
+    var W = 88, c = controls(), L = { kind: "wide", W: W, BAR: W + 2 - 54, c: c, slider: makeSlider() };
+    L.track = el("span", "ap-track"); L.fill = art(""); L.title = el("span", "ap-title"); L.time = el("span", "ap-time");
+    L.time.setAttribute("aria-hidden", "true");
+    var root = el("div", "ap-in ap-wide"), a = line(), b = line(), f = line();
+    a.append(art("+-[ "), L.track, art(" / "), L.title, L.fill, c.close, art("-+"));
+    b.append(art("|  "), c.play, art(" "), c.back, art(" "), c.fwd, art(" "), c.speed, art("  ["), L.slider.el, art("] "), L.time, art("  |"));
+    f.append(art("+" + rep("-", W) + "+"));
+    root.append(a, b, f);
+    L.root = root;
+    return L;
+  }
 
-  var bottom = line();
-  bottom.append(art("+" + rep("-", W) + "+"));
-
+  var layouts = [compact(), wide()];
   var live = el("span", "ap-sr");
   live.setAttribute("aria-live", "polite");
-
-  inner.append(top, titleLine, barLine, ctl, bottom);
-  box.append(inner, live);
+  layouts.forEach(function (L) { box.appendChild(L.root); });
+  box.appendChild(live);
   document.body.appendChild(box);
 
   // ---- room for the player: --ap-h on <html> ----
@@ -143,25 +179,40 @@
 
   // ---- rendering ----
   function drawHead() {
-    var t = cur ? cur.track : "";
-    t = t.length > W - 12 ? t.slice(0, W - 13) + "…" : t;
-    trackEl.textContent = t;
-    topFill.textContent = " ]" + rep("-", W + 2 - 4 - t.length - 2 - 5 - 2);
-    title.textContent = pad(cur ? cur.title : "", W - 4 - 12);
-    title.title = cur ? cur.title : "";
+    var track = cur ? cur.track : "", ttl = cur ? cur.title : "";
+    layouts.forEach(function (L) {
+      if (L.kind === "compact") {
+        var t = track.length > L.W - 12 ? track.slice(0, L.W - 13) + "…" : track;
+        L.track.textContent = t;
+        L.fill.textContent = " ]" + rep("-", L.W + 2 - 4 - t.length - 2 - 5 - 2);
+        L.title.textContent = pad(ttl, L.titleW);
+      } else {
+        // "+-[ " track " / " title " ]" dashes "[ x ]-+", at least one dash
+        var room = L.W + 2 - 4 - 3 - 2 - 1 - 7;
+        var tr = track.length > 24 ? track.slice(0, 23) + "…" : track;
+        var ti = ttl.length > room - tr.length ? ttl.slice(0, room - tr.length - 1) + "…" : ttl;
+        L.track.textContent = tr;
+        L.title.textContent = ti;
+        L.fill.textContent = " ]" + rep("-", L.W + 2 - 4 - tr.length - 3 - ti.length - 2 - 7);
+      }
+      L.title.title = ttl;
+    });
   }
 
   function drawBar() {
     var d = audio.duration, t = pending != null ? pending : audio.currentTime;
     var total = isFinite(d) && d > 0 ? d : 0;
     var f = total ? Math.min(t / total, 1) : 0;
-    var n = Math.round(f * BAR);
-    barDone.textContent = n >= BAR ? rep("=", BAR) : rep("=", n) + (t > 0 ? ">" : "");
-    barRest.textContent = rep("-", BAR - barDone.textContent.length);
-    time.textContent = padL(clock(t), 5) + "/" + padL(total ? clock(total) : (cur ? cur.time : "0:00"), 5);
-    bar.setAttribute("aria-valuemax", String(Math.floor(total)));
-    bar.setAttribute("aria-valuenow", String(Math.floor(t)));
-    bar.setAttribute("aria-valuetext", words(t) + " of " + (total ? words(total) : cur ? cur.time : ""));
+    var stamp = padL(clock(t), 5) + "/" + padL(total ? clock(total) : (cur ? cur.time : "0:00"), 5);
+    layouts.forEach(function (L) {
+      var n = Math.round(f * L.BAR), S = L.slider;
+      S.done.textContent = n >= L.BAR ? rep("=", L.BAR) : rep("=", n) + (t > 0 ? ">" : "");
+      S.rest.textContent = rep("-", L.BAR - S.done.textContent.length);
+      L.time.textContent = stamp;
+      S.el.setAttribute("aria-valuemax", String(Math.floor(total)));
+      S.el.setAttribute("aria-valuenow", String(Math.floor(t)));
+      S.el.setAttribute("aria-valuetext", words(t) + " of " + (total ? words(total) : cur ? cur.time : ""));
+    });
   }
 
   function listenLabel(b, on) {
@@ -171,8 +222,10 @@
 
   function drawButtons() {
     var playing = !audio.paused && !audio.ended;
-    playBtn.textContent = playing ? "[ || ]" : "[ >  ]";
-    playBtn.setAttribute("aria-label", playing ? "Pause" : "Play");
+    layouts.forEach(function (L) {
+      L.c.play.textContent = playing ? "[ || ]" : "[ >  ]";
+      L.c.play.setAttribute("aria-label", playing ? "Pause" : "Play");
+    });
     Array.prototype.forEach.call(document.querySelectorAll("button.listen[data-src]"), function (b) {
       var on = !!cur && abs(b.dataset.src) === cur.src && playing;
       b.textContent = listenLabel(b, on);
@@ -256,8 +309,10 @@
     speedIx = ix % SPEEDS.length;
     var s = SPEEDS[speedIx];
     audio.playbackRate = s;
-    speedBtn.textContent = "[ " + pad(s + "x", 5) + " ]";
-    speedBtn.setAttribute("aria-label", "Playback speed " + s + "x");
+    layouts.forEach(function (L) {
+      L.c.speed.textContent = "[ " + pad(s + "x", 5) + " ]";
+      L.c.speed.setAttribute("aria-label", "Playback speed " + s + "x");
+    });
   }
   function cycleSpeed() { setSpeed(speedIx + 1); save(true); }
 
@@ -272,17 +327,6 @@
     play();
   });
 
-  bar.addEventListener("click", function (e) {
-    var r = bar.getBoundingClientRect();
-    seek(((e.clientX - r.left) / r.width) * audio.duration);
-  });
-  bar.addEventListener("keydown", function (e) {
-    var step = { ArrowRight: 5, ArrowUp: 5, ArrowLeft: -5, ArrowDown: -5, PageUp: 30, PageDown: -30 }[e.key];
-    if (step) { seek(audio.currentTime + step); e.preventDefault(); }
-    else if (e.key === "Home") { seek(0); e.preventDefault(); }
-    else if (e.key === "End") { seek(audio.duration); e.preventDefault(); }
-  });
-
   audio.addEventListener("timeupdate", function () { drawBar(); save(false); });
   audio.addEventListener("loadedmetadata", drawBar);
   audio.addEventListener("play", function () { drawButtons(); save(true); });
@@ -290,7 +334,7 @@
   audio.addEventListener("ended", function () { drawButtons(); save(true); say("Finished " + (cur ? cur.title : "")); });
   audio.addEventListener("error", function () {
     if (!cur || !audio.getAttribute("src")) return;
-    title.textContent = pad("Couldn't load the audio", W - 16);
+    layouts.forEach(function (L) { L.title.textContent = "Couldn't load the audio"; });
     say("Couldn't load the audio.");
     drawButtons();
   });

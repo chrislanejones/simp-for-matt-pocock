@@ -16,6 +16,8 @@
 - The live demo re-implements the helper in vanilla JS so the learner can break the restore gate and see the bug.
 - The `setTimeout(0)` is explained as a deferral past React's `set-state-in-effect` lint rule (`eslint-plugin-react-hooks` 7.1.1 in the app), with its one-frame cost.
 
+- Lesson 2 (12-01-2026) answers Chris's question "is this part of page memory, how does the audio player stay on each page": two layers, only the restore layer is page memory. Code is this site's own `assets/player.js`, so it can be linked and read.
+
 ## Next-session prompts
 
 | Prompt | Why it matters |

@@ -1,6 +1,6 @@
 # Page Memory Resources
 
-Sources checked on **11-25-2026**.
+Sources checked on **11-25-2026** (lesson 1) and **12-01-2026** (lesson 2).
 
 ## Knowledge
 
@@ -21,6 +21,15 @@ Sources checked on **11-25-2026**.
 
 - [web.dev: Keeping things fresh with stale-while-revalidate](https://web.dev/articles/stale-while-revalidate)
   The HTTP version of the release table's "show stale, then refresh" pattern.
+
+- [MDN: History.pushState()](https://developer.mozilla.org/en-US/docs/Web/API/History/pushState)
+  "The browser won't attempt to load this URL." How the player changes pages without leaving. Primary source for lesson 2.
+
+- [MDN: Window popstate event](https://developer.mozilla.org/en-US/docs/Web/API/Window/popstate_event)
+  Fires on Back and Forward, not on pushState. Why the player listens for it.
+
+- [MDN: Autoplay guide](https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Autoplay)
+  When audio may start without a click, and why play() rejects. Why a reload comes back paused.
 
 ## Wisdom (Communities)
 

@@ -1,0 +1,158 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="How this site's audio player keeps playing from page to page: swap the page instead of leaving it, and when a page does reload, restore the player from sessionStorage.">
+<title>Page Memory · A player that survives the click</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+<link rel="stylesheet" href="../assets/practice.css">
+<script src="../assets/quiz.js" defer></script>
+<link rel="stylesheet" href="../../../assets/ascii.css">
+<link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../../favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="../../../apple-touch-icon.png">
+<script src="../../../assets/search.js" defer></script>
+<script src="../../../assets/player.js" defer></script>
+</head>
+<body>
+<a class="home-link" href="../../../index.html">&lt; /teach</a>
+<header class="masthead">
+  <p class="eyebrow"><span>Page Memory</span><span class="sep">·</span><span>Lesson 02</span><span class="sep">·</span><span>15 minutes</span></p>
+  <h1>A player that survives the click</h1>
+  <p class="standfirst">Press play on the home page, click into a lesson, and the audio keeps going. Is that page memory? Half of it is. This lesson takes the player on this site apart.</p>
+</header>
+<nav aria-label="Lesson sections"><a href="#two">Two layers</a> · <a href="#stay">Don't leave</a> · <a href="#back">Come back</a> · <a href="#bug">The same bug</a> · <a href="#practice">Practice</a> · <a href="../reference/session-cache.html#player">Quick reference</a></nav>
+<main>
+<p class="lead">Your win today: name the <strong>two layers</strong> that keep the player going, and predict what it does after a click, Back, a reload, or a new tab.</p>
+<div class="callout"><span class="label">Before you start</span><p>This builds on <a href="0001-pages-that-remember.html">lesson 1</a>: save to <code>sessionStorage</code>, stamp it with the time, read it after the page loads, and don't let the save run before the restore. The code here is this site's own <code>assets/player.js</code>, so you can open it and read along. Try it first: start any lesson's audio from the <a href="../../../index.html">home page</a>, then click around.</p></div>
+
+<h2 id="two">1. Two layers, and only one is page memory</h2>
+<div class="tablewrap"><table>
+<thead><tr><th scope="col">Layer</th><th scope="col">What it does</th><th scope="col">Page memory?</th></tr></thead>
+<tbody>
+<tr><td><strong>Don't leave</strong></td><td>A click inside the site fetches the next page and swaps it in. The <code>&lt;audio&gt;</code> element is never thrown away.</td><td class="verdict">No. Nothing is saved, because nothing is lost</td></tr>
+<tr><td><strong>Come back</strong></td><td>Every few seconds the player saves what's loaded and where it is. A real page load reads it back.</td><td class="verdict">Yes. The moves from lesson 1</td></tr>
+<tr><td>Bookmark</td><td>Each MP3's position goes in <code>localStorage</code>, so a lesson picks up where you stopped, even days later.</td><td class="verdict">A cousin: it outlives the tab</td></tr>
+</tbody></table></div>
+<p>The first layer does most of the work. Page memory is the backup for the moments when the browser really does throw the page away.</p>
+
+<h2 id="stay">2. Layer one: don't leave the page</h2>
+<p>Normally, clicking a link unloads the page, and every element on it goes, including a playing <code>&lt;audio&gt;</code>. So while the player is open, the player catches clicks on links to other pages of this site and does the navigation itself:</p>
+<div class="tablewrap"><table>
+<thead><tr><th scope="col">#</th><th scope="col">Step</th><th scope="col">Why</th></tr></thead>
+<tbody>
+<tr><td class="num">1</td><td><code>fetch()</code> the next page and parse it with <code>DOMParser</code></td><td>Gets its HTML without leaving</td></tr>
+<tr><td class="num">2</td><td>Add its stylesheets switched off (<code>media="print"</code>), and wait for them to load</td><td>No flash of a half-styled page</td></tr>
+<tr><td class="num">3</td><td><code>history.pushState()</code> to the new URL</td><td>The address bar, Back, and bookmarks all match</td></tr>
+<tr><td class="num">4</td><td>Empty <code>&lt;body&gt;</code>, except elements marked <code>data-keep</code>, and move the new page's body in</td><td>The player and the search box are <code>data-keep</code>, so they stay</td></tr>
+<tr><td class="num">5</td><td>Remove the old styles, switch on the new ones, and run the new page's scripts</td><td>Quizzes and demos wire themselves up again</td></tr>
+<tr><td class="num">6</td><td>Scroll to the top (or the <code>#anchor</code>) and move focus to the new <code>&lt;h1&gt;</code></td><td>Screen readers hear that the page changed</td></tr>
+</tbody></table></div>
+<p>Step 3 is what makes it look like a real navigation. MDN: “the browser won't attempt to load this URL after a call to <code>pushState()</code>” (<a href="https://developer.mozilla.org/en-US/docs/Web/API/History/pushState">MDN: pushState</a>). So the URL changes and nothing reloads. Back needs one more piece. The <code>popstate</code> event fires when you press Back or Forward, but “just calling <code>history.pushState()</code> or <code>history.replaceState()</code> won't trigger a <code>popstate</code> event” (<a href="https://developer.mozilla.org/en-US/docs/Web/API/Window/popstate_event">MDN: popstate</a>). The player listens for it and swaps in whichever page the URL now points at.</p>
+<pre><code><span class="c">// assets/player.js, shortened</span>
+document.addEventListener(<span class="c">"click"</span>, e =&gt; {
+  <span class="k">if</span> (box.hidden || e.metaKey || e.ctrlKey || e.shiftKey) <span class="k">return</span>;  <span class="c">// player closed, or new tab</span>
+  <span class="k">const</span> a = e.target.closest(<span class="c">"a[href]"</span>);
+  <span class="k">const</span> url = <span class="k">new</span> URL(a.href, location.href);
+  <span class="k">if</span> (url.origin !== location.origin) <span class="k">return</span>;                  <span class="c">// another site</span>
+  <span class="k">if</span> (!/(\.html|\/)$/.test(url.pathname)) <span class="k">return</span>;               <span class="c">// .md files load normally</span>
+  <span class="k">if</span> (url.pathname === location.pathname) <span class="k">return</span>;             <span class="c">// #anchors on this page</span>
+  e.preventDefault();
+  navigate(url.href, <span class="k">true</span>);                                     <span class="c">// fetch, swap, pushState</span>
+});
+
+window.addEventListener(<span class="c">"popstate"</span>, () =&gt; {
+  <span class="k">if</span> (location.pathname !== shownPath) navigate(location.href, <span class="k">false</span>);
+});</code></pre>
+<div class="callout"><span class="label">What swapping costs</span><p>The browser used to do all of this for you. Now it's your job. A script that runs twice binds its listeners twice, so <code>player.js</code> checks <code>window.sfmpPlayer</code> and runs once. Relative links in <code>&lt;head&gt;</code> point at the wrong folder after the URL changes, and the favicon 404'd until the swap started resolving them against the new URL. If anything goes wrong, the player falls back to a normal page load.</p></div>
+
+<h2 id="back">3. Layer two: come back after a real load</h2>
+<p>Some loads can't be caught: a reload, a typed URL, or a link to a file that isn't a page. For those, the player saves an envelope, just like lesson 1's helper:</p>
+<pre><code>sessionStorage.setItem(<span class="c">"sfmp:player"</span>, JSON.stringify({
+  src, title, track, time,        <span class="c">// what's loaded</span>
+  at: Math.floor(t),              <span class="c">// where it is, in seconds</span>
+  speed, playing, open,
+  saved: Date.now()               <span class="c">// the stamp</span>
+}));</code></pre>
+<div class="tablewrap"><table>
+<thead><tr><th scope="col">Lesson 1 move</th><th scope="col">In the player</th></tr></thead>
+<tbody>
+<tr><td>Store per tab</td><td><code>sessionStorage</code>, so a second tab doesn't grab your player</td></tr>
+<tr><td>Stamp, then expire on read</td><td><code>saved</code>. Older than <strong>6 hours</strong> is ignored</td></tr>
+<tr><td>Read after load</td><td><code>restore()</code> runs once the script has loaded</td></tr>
+<tr><td>Gate the save</td><td>The <code>pending</code> check. See section 4</td></tr>
+</tbody></table></div>
+<p>One thing restore can't do is start the sound. Browsers allow autoplay only in certain cases, for example when “the user has interacted with the site.” Otherwise, <code>play()</code> returns a promise that “is rejected when playback fails to begin (such as if autoplay is denied)” (<a href="https://developer.mozilla.org/en-US/docs/Web/Media/Guides/Autoplay">MDN: Autoplay guide</a>). So after a reload the player tries, and if the browser says no, it shows <code>[ &gt; ]</code> at the saved time and waits for one press. That's why layer one matters: a swap never needs permission, because the sound never stopped.</p>
+
+<h2 id="bug">4. The same bug, one more time</h2>
+<p>The first version of the restore had lesson 1's bug in a new form. After a reload:</p>
+<div class="tablewrap"><table>
+<thead><tr><th scope="col">#</th><th scope="col">What happened</th><th scope="col"><code>currentTime</code></th></tr></thead>
+<tbody>
+<tr><td class="num">1</td><td>Restore set the source and asked to jump to <strong>1:14</strong> once the MP3's length was known</td><td class="num">0</td></tr>
+<tr><td class="num">2</td><td>It tried <code>play()</code>, and the browser blocked it</td><td class="num">0</td></tr>
+<tr><td class="num">3</td><td>That fired the save, which wrote <code>at: 0</code> and wiped the bookmark</td><td class="num">0</td></tr>
+<tr><td class="num">4</td><td>The length arrived, but the jump target had already been overwritten</td><td class="num">0</td></tr>
+</tbody></table></div>
+<p>It's the save beating the restore again. The fix is the same kind of gate: while a jump is still waiting, the save writes the waiting position instead of the live one.</p>
+<pre><code><span class="k">var</span> t = pending != <span class="k">null</span> ? pending : audio.currentTime;   <span class="c">// don't save 0 over 1:14</span></code></pre>
+
+<h2 id="practice">5. Practice</h2>
+<h3>Predict the player</h3>
+<p>Each scenario starts with a lesson playing at 2:00 in this tab. Write a short reason, then choose.</p>
+<noscript><p class="callout">JavaScript is off. Answer on paper; enable JavaScript for feedback.</p></noscript>
+<div class="quiz" data-options="Never stops playing|Back, but paused|Starts from nothing">
+<ol>
+<li class="q" data-answer="Never stops playing" data-why="A link to another page of this site, with the player open: the click is caught, the page is swapped in, and the audio element is never removed.">
+<div class="stem"><p>You click “Variants” in the /teach folder.</p></div>
+<label for="p-1">Your reason<textarea class="reason" id="p-1" rows="2"></textarea></label>
+</li>
+<li class="q" data-answer="Never stops playing" data-why="Back fires popstate. The player sees the path changed and swaps the old page back in. Still no unload.">
+<div class="stem"><p>Then you press the browser's Back button.</p></div>
+<label for="p-2">Your reason<textarea class="reason" id="p-2" rows="2"></textarea></label>
+</li>
+<li class="q" data-answer="Back, but paused" data-why="A reload really unloads the page. The sessionStorage envelope brings the player back at about 2:00. Browsers usually block autoplay here, so it waits for one press.">
+<div class="stem"><p>You press reload.</p></div>
+<label for="p-3">Your reason<textarea class="reason" id="p-3" rows="2"></textarea></label>
+</li>
+<li class="q" data-answer="Back, but paused" data-why="The click filter only swaps .html pages. A .md file loads normally, so this is a real page load and layer two takes over.">
+<div class="stem"><p>You click the “Mission” link at the bottom of a lesson. It points at <code>MISSION.md</code>.</p></div>
+<label for="p-4">Your reason<textarea class="reason" id="p-4" rows="2"></textarea></label>
+</li>
+<li class="q" data-answer="Starts from nothing" data-why="A new tab gets its own sessionStorage, so there's no envelope and no player. The localStorage bookmark is still there, though: press that lesson's listen button and it starts at 2:00.">
+<div class="stem"><p>You paste the page's URL into a new tab.</p></div>
+<label for="p-5">Your reason<textarea class="reason" id="p-5" rows="2"></textarea></label>
+</li>
+</ol>
+<div class="score"></div>
+</div>
+
+<h3>Which layer did that?</h3>
+<div class="quiz" data-options="Swap, don't leave|Save, then restore">
+<ol>
+<li class="q" data-answer="Swap, don't leave" data-why="Focus moves to the new h1 as the last step of a swap, so screen readers announce the new page.">
+<div class="stem"><p>After a click, keyboard focus lands on the new page's heading.</p></div>
+<label for="l-1">Your reason<textarea class="reason" id="l-1" rows="2"></textarea></label>
+</li>
+<li class="q" data-answer="Save, then restore" data-why="Only a real load needs the envelope, and only a real load runs into the autoplay rule.">
+<div class="stem"><p>The player shows <code>[ &gt; ]</code> at 1:14 and waits for you.</p></div>
+<label for="l-2">Your reason<textarea class="reason" id="l-2" rows="2"></textarea></label>
+</li>
+<li class="q" data-answer="Swap, don't leave" data-why="Ctrl+K results go through the same swap while the player is open, so the audio isn't cut off.">
+<div class="stem"><p>You pick a result from the Ctrl+K search, and the audio carries on.</p></div>
+<label for="l-3">Your reason<textarea class="reason" id="l-3" rows="2"></textarea></label>
+</li>
+</ol>
+<div class="score"></div>
+</div>
+
+<p>Tomorrow, without this page: name both layers, say which one is page memory, and say why a reload comes back paused.</p>
+<div class="primary-source"><span class="label">Read next · primary source</span><a class="title" href="https://developer.mozilla.org/en-US/docs/Web/API/History/pushState">History: pushState() method — MDN Web Docs</a><p>The one call that lets a page change its URL without leaving. Read its note on <code>popstate</code>, then open <code>assets/player.js</code> and find both.</p></div>
+</main>
+<footer class="lesson-foot">
+<p>Previous: <a href="0001-pages-that-remember.html">Pages that remember</a> · <a href="../reference/session-cache.html#player">Printable reference</a> · <a href="../MISSION.md">Mission</a> · <a href="../RESOURCES.md">Sources</a></p>
+<div class="ask"><strong>Bring questions back to chat.</strong> Ask about anything unclear, like when a whole-site swap is worth it, or how you'd keep a video playing the same way. We'll work through it together.</div>
+</footer>
+</body>
+</html>
