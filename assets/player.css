@@ -16,7 +16,11 @@
 @media (prefers-color-scheme: dark) {
   .ap { --ap-paper: #1d1d22; --ap-ink: #e8e4db; --ap-muted: #a9a49a; --ap-accent: #e08a72; box-shadow: 0 10px 36px rgba(0, 0, 0, .6); }
 }
-.ap[hidden] { display: none; }
+/* Closed, the bar waits just below the screen in its reserved space and slides up when it opens.
+   (practice.css hides [hidden] with !important, hence the !important here.) */
+.ap { transform: translateY(0); visibility: visible; transition: transform .3s ease, visibility .3s; }
+.ap[hidden] { display: block !important; transform: translateY(105%); visibility: hidden; box-shadow: none; }
+@media (prefers-reduced-motion: reduce) { .ap { transition: none; } }
 .ap-in { width: fit-content; margin: 0 auto; }
 .ap-line { display: block; white-space: pre; }
 .ap-art { color: var(--ap-muted); }
