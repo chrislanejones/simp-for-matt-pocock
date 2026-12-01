@@ -2,10 +2,11 @@
  * A full-width bar docked to the bottom of every page:
  *   wider than 760px .. the 3-line .ap-wide drawing
  *   phones ............ the 5-line .ap-compact drawing, about an eighth of the screen
- * Pages make room for it through --ap-h, which player.js sets on <html>.
+ * --ap-h is the bar's height. Pages keep that much room at the bottom at all
+ * times, open or closed, so the player never pushes anything around.
  */
 .ap {
-  --ap-paper: #fffef9; --ap-ink: #1a1a19; --ap-muted: #6b6861; --ap-accent: #8a3324; --ap-reserve: 1;
+  --ap-paper: #fffef9; --ap-ink: #1a1a19; --ap-muted: #6b6861; --ap-accent: #8a3324;
   position: fixed; left: 0; right: 0; bottom: 0; z-index: 30;
   padding: 8px 8px calc(8px + env(safe-area-inset-bottom)); overflow: hidden;
   background: var(--ap-paper); color: var(--ap-ink); box-shadow: 0 -8px 28px rgba(0, 0, 0, .18);
@@ -30,8 +31,11 @@
 h1[tabindex="-1"]:focus { outline: none; }   /* focus moves here after an in-place page swap */
 .ap-sr { position: absolute; width: 1px; height: 1px; overflow: hidden; clip-path: inset(50%); white-space: nowrap; }
 
-/* Lesson and reference pages leave 8rem at the bottom already; make sure the player fits in it. */
-body.ap-open { padding-bottom: max(8rem, calc(var(--ap-h, 0px) + 1rem)); }
+/* Bar height: 3 lines of 13px on wider screens, 5 lines on phones, plus padding. */
+:root { --ap-h: calc(3 * 1.5 * 13px + 16px + env(safe-area-inset-bottom)); }
+@media (max-width: 760px) { :root { --ap-h: calc(5 * 1.35 * min(3.6vw, 14px) + 12px + env(safe-area-inset-bottom)); } }
+/* Lesson and reference pages: always leave room under the last line. */
+body:not(.home) { padding-bottom: max(8rem, calc(var(--ap-h) + 1rem)); }
 
 .ap-compact { display: none; }
 @media (max-width: 760px) {

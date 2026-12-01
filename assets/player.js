@@ -161,20 +161,11 @@
   box.appendChild(live);
   document.body.appendChild(box);
 
-  // ---- room for the player: --ap-h on <html> ----
-  function reserve() {
-    var px = 0;
-    if (!box.hidden && getComputedStyle(box).getPropertyValue("--ap-reserve").trim() !== "0") {
-      px = box.offsetHeight + (parseFloat(getComputedStyle(box).bottom) || 0);
-    }
-    document.documentElement.style.setProperty("--ap-h", px + "px");
-  }
-  window.addEventListener("resize", reserve);
-
+  // The space for the player is reserved by CSS (--ap-h) whether it's open or not,
+  // so opening it never moves the page.
   function show(on) {
     box.hidden = !on;
     document.body.classList.toggle("ap-open", on);
-    reserve();
   }
 
   // ---- rendering ----
@@ -439,7 +430,6 @@
       var h1 = document.querySelector("h1");
       if (h1) { h1.setAttribute("tabindex", "-1"); h1.focus({ preventScroll: true }); }
       drawButtons();
-      reserve();
       document.dispatchEvent(new CustomEvent("sfmp:page"));
       busy = false;
     }).catch(function () {

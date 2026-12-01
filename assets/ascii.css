@@ -109,7 +109,7 @@ label { font-family: var(--mono); font-size: .82rem; }
 .sk-trigger { border: 1px dashed currentColor !important; padding: 4px 8px !important; font-size: 12px !important; color: var(--ink-faint) !important; }
 
 @media (max-width: 640px) {
-  body { font-size: 14px; padding: 2rem 1rem 8rem; }
+  body { font-size: 14px; padding: 2rem 1rem max(8rem, calc(var(--ap-h, 0px) + 1rem)); }
   h1 { font-size: 1.3rem; }
 }
 @media print {
