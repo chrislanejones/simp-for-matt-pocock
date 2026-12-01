@@ -1,0 +1,72 @@
+One source of truth, and where it lives.
+UI Components, Lesson 02, 15 minutes.
+Each design decision should live in exactly one file. This lesson follows one app's brand-color button from a color token down to a settings form, and finds where the truth split.
+Your win today: put a new component in the right folder on the first try, and spot when a copy has split the source of truth.
+Before you start. This builds on lesson 1: original and copies, and atoms up to pages. Numbers come from a real Next dot js media app (December 1, 2026), counted with grep.
+
+The chain: every level reads from the one below.
+A single source of truth (SSOT) means one place to change a decision. For a button that's really four decisions, each one living a level down from the last.
+One brand-color button, traced down through the example app.
+Token. Decides: What the brand color is. File in the example app: src slash app slash globals dot css: color brand: hex E 8 A 3 3 D.
+Primitive. Decides: What a button is: shape, focus ring, disabled look, variants. File in the example app: src slash components slash ui slash button dot tsx.
+Shared component. Decides: An app-specific piece used in several places. File in the example app: src slash components slash media-card dot tsx.
+Route piece. Decides: A piece only one page needs. File in the example app: src slash app slash (main) slash settings slash api-key-form dot tsx.
+Imports go one way only: route pieces import shared components, shared components import primitives, and primitives read tokens. Bulletproof React calls this a unidirectional codebase, "from shared parts of the code to the application (shared goes to features goes to app)," and enforces it with an ESLint rule (Bulletproof React: project structure). When the arrows only point down, you can change a lower level without worrying that something below it reaches back up.
+
+Four folders, one placement rule.
+app slash globals dot css. Holds: Tokens. Knows about your data?: No. In the example app: Colors, radius, fonts.
+components slash ui folder. Holds: Primitives (atoms, some molecules). Knows about your data?: No. In the example app: 11 files.
+components folder. Holds: Shared app pieces. Knows about your data?: Yes. In the example app: 24 files.
+app slash (main) slash route folder. Holds: Pieces one route needs. Knows about your data?: Yes. In the example app: Settings forms, queue controls.
+The placement rule: put a component next to its only user, and move it up a level when it gets a second user. Next dot js allows this because "project files can be safely colocated inside route segments in the app directory without accidentally being routable." Only page and route files become URLs. It lists three strategies (keep code outside app, in folders at the top of app, or split by route), and its main advice is to "choose a strategy that works for you and your team and be consistent across the project" (Next dot js: project structure).
+The ui folder versus components folder line is about knowledge, not size. A primitive doesn't know which app it's in, so it could be dropped into any app. Once a piece knows about movies, shows or watch history, it belongs in components folder or lower. shadcn slash ui puts its primitives in ui folder because it hands you the source to own: "This is not a component library. It is how you build your component library" (shadcn slash ui).
+
+What the example app does well, and what's left over.
+ui folder imports from higher levels. Result: 0, clean.
+components folder imports from app folder. Result: 2, both server actions.
+Shared components with only one user. Result: 7 of 24 could move down.
+Shared components with no users. Result: 1, media-row dot tsx.
+The two upward imports are rescan-button dot tsx and user-menu dot tsx calling server actions that live in route folders. That works, but it ties a shared piece to one route. The fix is to move those actions to src slash lib or src slash services so the arrow points down again.
+
+A split truth: 149 buttons.
+The example app has a proper primitive. ui slash button dot tsx has 6 looks, 8 sizes, a focus ring and a disabled state. Here's how often the app uses it:
+Files importing ui slash button. Value: 2 (both inside ui folder).
+Raw button tags in app code. Value: 149 in 63 files.
+Brand-color buttons. Value: 16.
+Different class strings for those 16. Value: 12.
+So the answer to "what does a primary button look like?" lives in about a dozen places. Two of them:
+The code for this part is on the page.
+Different corners, padding, text size and disabled look, for the same job. The token level held: no raw hex colors appear in any className, so every brand color is the same color. The component level split, because each form pasted its own copy. In Figma terms, every one of those buttons is a detached instance.
+There's a smaller split one level down. globals dot css defines color brand: hex E 8 A 3 3 D and also primary: hex E 8 A 3 3 D. That's the same hex under two names, and ui slash button reads primary while the app's own buttons read the brand token. If you change one, the other keeps the old color. The fix is to make one of them point at the other, for example primary: var(color brand).
+The test for any decision. If you wanted to change it everywhere, how many files would you edit? One means the truth is in one place. More than one means it has split, and a search-and-replace is now part of your design system.
+
+Figma's side of the same chain.
+Token (color brand). Figma equivalent: Variable: "reusable values that can be applied to all kinds of design properties" (Figma).
+Primitive (ui slash button dot tsx). Figma equivalent: Main component in a published library.
+Each Button. Figma equivalent: Instance.
+A pasted button. Figma equivalent: A detached instance, or a plain rectangle styled to look like one.
+Two bridges keep design and code in step. Design tokens have a shared file format, "a file format to exchange design tokens between different tools" (W3C Design Tokens Community Group; the latest published version is 2025.10). Code Connect is "a bridge between your codebase and Figma's Dev Mode, connecting components in your repositories directly to components in your design files." It needs a Dev or Full seat on a paid plan (Figma developer docs).
+Which side is the source of truth? With no designer, I'd make code the truth and treat Figma as a sketchpad that copies from it. With a designer, tokens are shared, Figma owns how things look, and code owns how they behave: focus, keyboard and disabled. That's my recommendation, not a rule from the sources. Either way, pick one owner for each decision and write it down.
+
+Practice.
+
+Where does it go?
+Write a short reason, then choose a folder. app slash route folder means the page's own folder, like app slash (main) slash settings folder.
+Quiz time. 4 questions. The choices are: components slash ui, components, or app slash route folder.
+Question 1. A Tabs control with keyboard arrows and an active underline. It takes labels and panels, and nothing else.
+Question 2. A form for email notification settings, used only on the Settings page.
+Question 3. A "continue watching" card that shows a title's progress, now needed on both Watch and the Library.
+Question 4. A QualityPill that takes a release object from the catalog API and picks a color for 4K, HD or SD. The title page and the search page both show it.
+Pause here, and answer on the page. Write your reason first, then pick.
+
+Has the truth split?
+Quiz time. 4 questions. The choices are: Still one source, or Truth has split.
+Question 1. primary: hex E 8 A 3 3 D and color brand: hex E 8 A 3 3 D, both written as hex values.
+Question 2. color brand: hex E 8 A 3 3 D and primary: var(color brand).
+Question 3. Twelve buttons all use bg-brand, each with its own padding and corner classes.
+Question 4. Twelve places render Button from ui slash button.
+Pause here, and answer on the page. Write your reason first, then pick.
+Tomorrow, without this page: name the four levels of the chain, and the one question that tells you whether a decision has split.
+Read next, primary source. Project structure, Bulletproof ReactA short page with a folder tree, feature folders, and the ESLint rule that makes imports go one way. Read it with one of your own app's src folder folders open beside it.
+
+That's the end of the lesson. The quick reference sheet is linked at the bottom of the page. Bring any questions back to chat.

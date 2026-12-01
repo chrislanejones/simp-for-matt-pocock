@@ -1,0 +1,93 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Reference · UI component map</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+<link rel="stylesheet" href="../assets/practice.css">
+<link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../../favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="../../../apple-touch-icon.png">
+<script src="../../../assets/search.js" defer></script>
+</head>
+<body class="reference">
+<header class="masthead">
+  <p class="eyebrow"><span>UI Components</span><span class="sep">·</span><span>Reference</span></p>
+  <h1>UI component map</h1>
+  <p class="standfirst">Where components come from, where they live, and how Figma's words line up with code.</p>
+</header>
+<main>
+<h2 id="birth">Born once, copied many times</h2>
+<div class="tablewrap"><table>
+<thead><tr><th scope="col">Idea</th><th scope="col">Figma</th><th scope="col">React</th></tr></thead>
+<tbody>
+<tr><td>The original</td><td>Main component</td><td>Component function</td></tr>
+<tr><td>Each use</td><td>Instance</td><td>Element, <code>&lt;Button /&gt;</code></td></tr>
+<tr><td>Tweak one use</td><td>Override</td><td>Prop</td></tr>
+<tr><td>Break the link</td><td>Detach instance</td><td>Paste the markup</td></tr>
+<tr><td>Shared value</td><td>Variable</td><td>CSS custom property (token)</td></tr>
+</tbody></table></div>
+
+<h2 id="levels">Large to small</h2>
+<div class="tablewrap"><table>
+<thead><tr><th scope="col">Level</th><th scope="col">Is</th><th scope="col">Lives in</th></tr></thead>
+<tbody>
+<tr><td>Atom</td><td>Smallest useful piece</td><td><code>components/ui/</code></td></tr>
+<tr><td>Molecule</td><td>A few atoms, one job</td><td><code>components/ui/</code> or <code>components/</code></td></tr>
+<tr><td>Organism</td><td>A section of the screen</td><td><code>components/</code> or the route folder</td></tr>
+<tr><td>Template</td><td>Layout with slots, no content</td><td><code>layout.tsx</code></td></tr>
+<tr><td>Page</td><td>Template filled with real data</td><td><code>page.tsx</code></td></tr>
+</tbody></table></div>
+<p class="small">The levels are a mental model, not a build order (<a href="https://atomicdesign.bradfrost.com/chapter-2/">Atomic Design, ch. 2</a>).</p>
+
+<h2 id="born">Is it time for a component?</h2>
+<div class="tablewrap"><table>
+<thead><tr><th scope="col">Situation</th><th scope="col">Do</th></tr></thead>
+<tbody>
+<tr><td>One component, two jobs</td><td class="verdict">Split it</td></tr>
+<tr><td>Copies with the same job that change together</td><td class="verdict">Extract one</td></tr>
+<tr><td>Copies that look alike but will change apart</td><td class="verdict">Leave them (<a href="https://kentcdodds.com/blog/aha-programming">AHA</a>)</td></tr>
+<tr><td>One use, no pattern yet</td><td class="verdict">Leave it inline</td></tr>
+</tbody></table></div>
+
+<h2 id="place">Where does it go?</h2>
+<pre><code>Knows nothing about this app's data?     → components/ui/
+Used by two or more routes?              → components/
+Used by one route?                       → app/&lt;route&gt;/   (move it up on the 2nd user)</code></pre>
+<p class="small">Imports point one way: route → components → ui → tokens (<a href="https://github.com/alan2207/bulletproof-react/blob/master/docs/project-structure.md">Bulletproof React</a>). Colocated files in a Next.js route aren't routable (<a href="https://nextjs.org/docs/app/getting-started/project-structure">Next.js</a>).</p>
+
+<h2 id="ssot">The one-file test</h2>
+<div class="callout"><span class="label">Ask of any decision</span><p>To change it everywhere, how many files do I edit? <strong>One</strong> means a single source of truth. <strong>More than one</strong> means the truth has split. Typical splits: the same hex under two token names, and pasted <code>&lt;button className="…"&gt;</code> copies that skip the primitive.</p></div>
+
+<h2 id="props">Figma property → React prop</h2>
+<div class="tablewrap"><table>
+<thead><tr><th scope="col">Figma property</th><th scope="col">React</th></tr></thead>
+<tbody>
+<tr><td>Variant (type, size, color)</td><td>Union prop from <code>cva</code> <code>variants</code></td></tr>
+<tr><td>Variant: <strong>state</strong> (hover, pressed, disabled)</td><td><strong>No prop.</strong> CSS <code>hover:</code>, <code>active:</code>, <code>focus-visible:</code>, native <code>disabled</code></td></tr>
+<tr><td>Boolean</td><td>Boolean prop, or an optional child</td></tr>
+<tr><td>Text</td><td><code>children</code> or a string prop</td></tr>
+<tr><td>Instance swap</td><td>Element prop, <code>icon={&lt;Play /&gt;}</code></td></tr>
+<tr><td>Slot</td><td><code>children</code></td></tr>
+</tbody></table></div>
+
+<h2 id="variant-or-new">Variant or new component?</h2>
+<div class="tablewrap"><table>
+<thead><tr><th scope="col">The change</th><th scope="col">Make</th></tr></thead>
+<tbody>
+<tr><td>New look, same parts, same job</td><td class="verdict">Variant value</td></tr>
+<tr><td>Show or hide one part</td><td class="verdict">Boolean</td></tr>
+<tr><td>Pointer, focus or native attribute</td><td class="verdict">CSS state</td></tr>
+<tr><td>New parts or new behavior</td><td class="verdict">New component that uses the old one</td></tr>
+</tbody></table></div>
+
+<h2 id="cva">cva in four lines</h2>
+<pre><code><span class="k">const</span> x = cva(<span class="c">"classes for every one"</span>, {
+  variants: { size: { sm: <span class="c">"…"</span>, lg: <span class="c">"…"</span> } },   <span class="c">// each key is a prop</span>
+  defaultVariants: { size: <span class="c">"sm"</span> },               <span class="c">// no props given</span>
+});                                                  <span class="c">// VariantProps&lt;typeof x&gt; = the prop types</span></code></pre>
+<p class="small">Sources: <a href="https://cva.style/docs">cva</a> · <a href="https://help.figma.com/hc/en-us/articles/5579474826519-Explore-component-properties">Figma component properties</a> · <a href="https://help.figma.com/hc/en-us/articles/360056440594-Create-and-use-variants">Figma variants</a>. Lessons: <a href="../lessons/0001-large-to-small.html">Large to small</a> · <a href="../lessons/0002-one-source-of-truth.html">One source of truth</a> · <a href="../lessons/0003-variants.html">Variants</a>.</p>
+</main>
+</body>
+</html>

@@ -15,7 +15,7 @@
 <header class="masthead">
   <p class="eyebrow"><span>Page Memory</span><span class="sep">·</span><span>Reference</span></p>
   <h1>Page memory with sessionStorage</h1>
-  <p class="standfirst">BoxHarbor's <code>src/lib/session-cache.ts</code> and how pages use it.</p>
+  <p class="standfirst">A media app's <code>src/lib/session-cache.ts</code> and how its pages use it.</p>
 </header>
 <main>
 <h2 id="moves">The four moves</h2>
@@ -37,7 +37,7 @@
 <tr><td><code>checkedAgo(at)</code></td><td>“just now”, “4 min ago”, “2 hr ago”</td><td>n/a</td></tr>
 <tr><td><code>MINUTE</code>, <code>HOUR</code></td><td>Milliseconds</td><td>n/a</td></tr>
 </tbody></table></div>
-<p class="small">All keys are prefixed <code>boxharbor:page:</code>.</p>
+<p class="small">All keys are prefixed <code>app:page:</code>.</p>
 
 <h2 id="recipe">The recipe for a new page</h2>
 <pre><code><span class="k">const</span> savedKey = <span class="c">`mypage:${id}`</span>;          <span class="c">// everything that identifies the data</span>
@@ -58,9 +58,9 @@
 
 <h2 id="patterns">Pick a pattern</h2>
 <div class="tablewrap"><table>
-<thead><tr><th scope="col">Pattern</th><th scope="col">Use when</th><th scope="col">BoxHarbor example</th><th scope="col">Max age</th></tr></thead>
+<thead><tr><th scope="col">Pattern</th><th scope="col">Use when</th><th scope="col">Example page</th><th scope="col">Max age</th></tr></thead>
 <tbody>
-<tr><td>Snapshot the UI state</td><td>User choices: filters, page, view</td><td>On the Horizon, season picker</td><td class="num">6 hr</td></tr>
+<tr><td>Snapshot the UI state</td><td>User choices: filters, page, view</td><td>Upcoming, season picker</td><td class="num">6 hr</td></tr>
 <tr><td>Show stale, then refresh</td><td>Slow data, cheap to refresh</td><td>Title page release table</td><td class="num"><strong>1 hr</strong></td></tr>
 <tr><td>Restore, refresh on demand</td><td>Each refresh has a real cost</td><td>Search page</td><td class="num"><strong>1 hr</strong></td></tr>
 </tbody></table></div>

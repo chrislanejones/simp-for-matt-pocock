@@ -17,8 +17,19 @@
   var PAGES = [
     { t: "Home: /teach", k: "home", u: "index.html", w: "landing index start matt pocock simp" },
 
-    { t: "Pages that remember", k: "lesson", g: "Page Memory", u: "learn/page-memory/lessons/0001-pages-that-remember.html", w: "boxharbor sessionStorage persist cache back button restore react useEffect hydration" },
-    { t: "Page memory with sessionStorage", k: "reference", g: "Page Memory", u: "learn/page-memory/reference/session-cache.html", w: "boxharbor recipe readSession writeSession checkedAgo api" },
+    { t: "Large to small: where a component comes from", k: "lesson", g: "UI Components", u: "learn/ui-components/lessons/0001-large-to-small.html", w: "atomic design atoms molecules organisms figma main component instance thinking in react origination extract aha" },
+    { t: "One source of truth, and where it lives", k: "lesson", g: "UI Components", u: "learn/ui-components/lessons/0002-one-source-of-truth.html", w: "ssot single source of truth tokens folder placement components/ui colocate route bulletproof shadcn buttons" },
+    { t: "Variants: one component, many looks", k: "lesson", g: "UI Components", u: "learn/ui-components/lessons/0003-variants.html", w: "cva class-variance-authority figma component set variant boolean instance swap slot props state code connect" },
+    { t: "UI component map", k: "reference", g: "UI Components", u: "learn/ui-components/reference/component-map.html", w: "cheat sheet figma property react prop folder placement atomic levels" },
+    { t: "Draw the boxes: layers demo", k: "section", g: "UI Components", u: "learn/ui-components/lessons/0001-large-to-small.html#boxes", w: "layers panel hierarchy tree demo" },
+    { t: "When is a component born?", k: "section", g: "UI Components", u: "learn/ui-components/lessons/0001-large-to-small.html#when", w: "extract duplication abstraction single responsibility" },
+    { t: "Four folders, one placement rule", k: "section", g: "UI Components", u: "learn/ui-components/lessons/0002-one-source-of-truth.html#folders", w: "directory placement colocation shared" },
+    { t: "A split truth: 149 buttons", k: "section", g: "UI Components", u: "learn/ui-components/lessons/0002-one-source-of-truth.html#split", w: "drift detached instance copy paste tokens" },
+    { t: "Figma property to React prop", k: "section", g: "UI Components", u: "learn/ui-components/lessons/0003-variants.html#map", w: "boolean text instance swap slot children" },
+    { t: "The state trap: hover is not a prop", k: "section", g: "UI Components", u: "learn/ui-components/lessons/0003-variants.html#state", w: "hover pressed disabled focus css" },
+
+    { t: "Pages that remember", k: "lesson", g: "Page Memory", u: "learn/page-memory/lessons/0001-pages-that-remember.html", w: "sessionStorage persist cache back button restore react useEffect hydration" },
+    { t: "Page memory with sessionStorage", k: "reference", g: "Page Memory", u: "learn/page-memory/reference/session-cache.html", w: "recipe readSession writeSession checkedAgo api" },
     { t: "The problem: Back threw your work away", k: "section", g: "Page Memory", u: "learn/page-memory/lessons/0001-pages-that-remember.html#problem", w: "unmount state lost" },
     { t: "The helper: 42 lines", k: "section", g: "Page Memory", u: "learn/page-memory/lessons/0001-pages-that-remember.html#helper", w: "session-cache.ts envelope prefix try catch" },
     { t: "Try it live: restore gate demo", k: "section", g: "Page Memory", u: "learn/page-memory/lessons/0001-pages-that-remember.html#demo", w: "demo reload new tab" },

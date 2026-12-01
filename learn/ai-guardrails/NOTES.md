@@ -52,7 +52,7 @@ setup is naive.
 - Has he read Simon Willison's "lethal trifecta" framing before, or is this new
   vocabulary for existing instinct?
 - Which real app should the "ship a guardrail layer" success criterion target —
-  ph-office, boxharbor, one of the WordPress sites? Ask before lesson design assumes one.
+  ph-office, a media app, one of the WordPress sites? Ask before lesson design assumes one.
 - Does he want the eventual checklist scoped to solo use, or written for a team to
   adopt (the roster suggests he already works with named collaborators/agents — is
   there a human team too)?

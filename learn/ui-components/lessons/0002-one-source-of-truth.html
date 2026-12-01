@@ -1,0 +1,152 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="A single source of truth for UI components: the chain from design token to primitive to shared component to route piece, which folder each level lives in, and how to spot a split truth.">
+<title>UI Components · One source of truth</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+<link rel="stylesheet" href="../assets/practice.css">
+<script src="../assets/quiz.js" defer></script>
+<link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../../favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="../../../apple-touch-icon.png">
+<script src="../../../assets/search.js" defer></script>
+</head>
+<body>
+<header class="masthead">
+  <p class="eyebrow"><span>UI Components</span><span class="sep">·</span><span>Lesson 02</span><span class="sep">·</span><span>15 minutes</span></p>
+  <h1>One source of truth, and where it lives</h1>
+  <p class="standfirst">Each design decision should live in exactly one file. This lesson follows one app's brand-color button from a color token down to a settings form, and finds where the truth split.</p>
+</header>
+<nav aria-label="Lesson sections"><a href="#chain">The chain</a> · <a href="#folders">Four folders</a> · <a href="#split">A split truth</a> · <a href="#figma">Figma's side</a> · <a href="#practice">Practice</a> · <a href="../reference/component-map.html">Quick reference</a></nav>
+<main>
+<p class="lead">Your win today: put a new component in the <strong>right folder</strong> on the first try, and spot when a copy has <strong>split the source of truth</strong>.</p>
+<div class="callout"><span class="label">Before you start</span><p>This builds on <a href="0001-large-to-small.html">lesson 1</a>: original and copies, and atoms up to pages. Numbers come from a real Next.js media app (12-01-2026), counted with <code>grep</code>.</p></div>
+
+<h2 id="chain">1. The chain: every level reads from the one below</h2>
+<p>A single source of truth (SSOT) means one place to change a decision. For a button that's really four decisions, each one living a level down from the last.</p>
+<div class="tablewrap"><table>
+<caption>One brand-color button, traced down through the example app.</caption>
+<thead><tr><th scope="col">Level</th><th scope="col">Decides</th><th scope="col">File in the example app</th></tr></thead>
+<tbody>
+<tr><td><strong>Token</strong></td><td>What the brand color is</td><td><code>src/app/globals.css</code>: <code>--color-brand: #e8a33d</code></td></tr>
+<tr><td><strong>Primitive</strong></td><td>What a button is: shape, focus ring, disabled look, variants</td><td><code>src/components/ui/button.tsx</code></td></tr>
+<tr><td><strong>Shared component</strong></td><td>An app-specific piece used in several places</td><td><code>src/components/media-card.tsx</code></td></tr>
+<tr><td><strong>Route piece</strong></td><td>A piece only one page needs</td><td><code>src/app/(main)/settings/api-key-form.tsx</code></td></tr>
+</tbody></table></div>
+<p>Imports go <strong>one way only</strong>: route pieces import shared components, shared components import primitives, and primitives read tokens. Bulletproof React calls this a unidirectional codebase, “from shared parts of the code to the application (shared -&gt; features -&gt; app),” and enforces it with an ESLint rule (<a href="https://github.com/alan2207/bulletproof-react/blob/master/docs/project-structure.md">Bulletproof React: project structure</a>). When the arrows only point down, you can change a lower level without worrying that something below it reaches back up.</p>
+
+<h2 id="folders">2. Four folders, one placement rule</h2>
+<div class="tablewrap"><table>
+<thead><tr><th scope="col">Folder</th><th scope="col">Holds</th><th scope="col">Knows about your data?</th><th scope="col">In the example app</th></tr></thead>
+<tbody>
+<tr><td><code>app/globals.css</code></td><td>Tokens</td><td>No</td><td>Colors, radius, fonts</td></tr>
+<tr><td><code>components/ui/</code></td><td>Primitives (atoms, some molecules)</td><td><strong>No</strong></td><td class="num">11 files</td></tr>
+<tr><td><code>components/</code></td><td>Shared app pieces</td><td><strong>Yes</strong></td><td class="num">24 files</td></tr>
+<tr><td><code>app/(main)/&lt;route&gt;/</code></td><td>Pieces one route needs</td><td>Yes</td><td>Settings forms, queue controls</td></tr>
+</tbody></table></div>
+<p>The placement rule: <strong>put a component next to its only user, and move it up a level when it gets a second user</strong>. Next.js allows this because “project files can be safely colocated inside route segments in the <code>app</code> directory without accidentally being routable.” Only <code>page</code> and <code>route</code> files become URLs. It lists three strategies (keep code outside <code>app</code>, in folders at the top of <code>app</code>, or split by route), and its main advice is to “choose a strategy that works for you and your team and be consistent across the project” (<a href="https://nextjs.org/docs/app/getting-started/project-structure">Next.js: project structure</a>).</p>
+<p>The <code>ui/</code> versus <code>components/</code> line is about knowledge, not size. A primitive doesn't know which app it's in, so it could be dropped into any app. Once a piece knows about movies, shows or watch history, it belongs in <code>components/</code> or lower. shadcn/ui puts its primitives in <code>ui/</code> because it hands you the source to own: “This is not a component library. It is how you build your component library” (<a href="https://ui.shadcn.com/docs">shadcn/ui</a>).</p>
+
+<h3>What the example app does well, and what's left over</h3>
+<div class="tablewrap"><table>
+<thead><tr><th scope="col">Check</th><th scope="col">Result</th></tr></thead>
+<tbody>
+<tr><td><code>ui/</code> imports from higher levels</td><td class="verdict"><strong>0</strong>, clean</td></tr>
+<tr><td><code>components/</code> imports from <code>app/</code></td><td class="verdict"><strong>2</strong>, both server actions</td></tr>
+<tr><td>Shared components with only one user</td><td class="verdict"><strong>7</strong> of 24 could move down</td></tr>
+<tr><td>Shared components with no users</td><td class="verdict"><strong>1</strong>, <code>media-row.tsx</code></td></tr>
+</tbody></table></div>
+<p>The two upward imports are <code>rescan-button.tsx</code> and <code>user-menu.tsx</code> calling server actions that live in route folders. That works, but it ties a shared piece to one route. The fix is to move those actions to <code>src/lib</code> or <code>src/services</code> so the arrow points down again.</p>
+
+<h2 id="split">3. A split truth: 149 buttons</h2>
+<p>The example app has a proper primitive. <code>ui/button.tsx</code> has 6 looks, 8 sizes, a focus ring and a disabled state. Here's how often the app uses it:</p>
+<div class="tablewrap"><table>
+<thead><tr><th scope="col">Count</th><th scope="col">Value</th></tr></thead>
+<tbody>
+<tr><td>Files importing <code>ui/button</code></td><td class="num"><strong>2</strong> (both inside <code>ui/</code>)</td></tr>
+<tr><td>Raw <code>&lt;button&gt;</code> tags in app code</td><td class="num"><strong>149</strong> in 63 files</td></tr>
+<tr><td>Brand-color buttons</td><td class="num">16</td></tr>
+<tr><td>Different class strings for those 16</td><td class="num"><strong>12</strong></td></tr>
+</tbody></table></div>
+<p>So the answer to “what does a primary button look like?” lives in about a dozen places. Two of them:</p>
+<pre><code><span class="c">// settings/api-key-form.tsx</span>
+rounded-lg bg-brand px-3.5 py-[7px] text-[13px] … disabled:bg-muted disabled:text-muted
+
+<span class="c">// another settings form</span>
+rounded-xl bg-brand px-5 py-2.5 text-sm … disabled:opacity-40</code></pre>
+<p>Different corners, padding, text size and disabled look, for the same job. The <em>token</em> level held: no raw hex colors appear in any <code>className</code>, so every brand color is the same color. The <em>component</em> level split, because each form pasted its own copy. In Figma terms, every one of those buttons is a detached instance.</p>
+<p>There's a smaller split one level down. <code>globals.css</code> defines <code>--color-brand: #e8a33d</code> and also <code>--primary: #e8a33d</code>. That's the same hex under two names, and <code>ui/button</code> reads <code>--primary</code> while the app's own buttons read the brand token. If you change one, the other keeps the old color. The fix is to make one of them point at the other, for example <code>--primary: var(--color-brand)</code>.</p>
+<div class="callout"><span class="label">The test for any decision</span><p>If you wanted to change it everywhere, how many files would you edit? <strong>One</strong> means the truth is in one place. <strong>More than one</strong> means it has split, and a search-and-replace is now part of your design system.</p></div>
+
+<h2 id="figma">4. Figma's side of the same chain</h2>
+<div class="tablewrap"><table>
+<thead><tr><th scope="col">Code level</th><th scope="col">Figma equivalent</th></tr></thead>
+<tbody>
+<tr><td>Token (<code>--color-brand</code>)</td><td><strong>Variable</strong>: “reusable values that can be applied to all kinds of design properties” (<a href="https://help.figma.com/hc/en-us/articles/15339657135383-Guide-to-variables-in-Figma">Figma</a>)</td></tr>
+<tr><td>Primitive (<code>ui/button.tsx</code>)</td><td><strong>Main component</strong> in a published library</td></tr>
+<tr><td>Each <code>&lt;Button&gt;</code></td><td><strong>Instance</strong></td></tr>
+<tr><td>A pasted <code>&lt;button className="…"&gt;</code></td><td>A <strong>detached</strong> instance, or a plain rectangle styled to look like one</td></tr>
+</tbody></table></div>
+<p>Two bridges keep design and code in step. <strong>Design tokens</strong> have a shared file format, “a file format to exchange design tokens between different tools” (<a href="https://www.designtokens.org/tr/drafts/format/">W3C Design Tokens Community Group</a>; the latest published version is 2025.10). <strong>Code Connect</strong> is “a bridge between your codebase and Figma's Dev Mode, connecting components in your repositories directly to components in your design files.” It needs a Dev or Full seat on a paid plan (<a href="https://developers.figma.com/docs/code-connect/">Figma developer docs</a>).</p>
+<p>Which side is the source of truth? With no designer, I'd make <strong>code</strong> the truth and treat Figma as a sketchpad that copies from it. With a designer, tokens are shared, Figma owns how things look, and code owns how they behave: focus, keyboard and disabled. That's my recommendation, not a rule from the sources. Either way, pick one owner for each decision and write it down.</p>
+
+<h2 id="practice">5. Practice</h2>
+<h3>Where does it go?</h3>
+<p>Write a short reason, then choose a folder. <code>app/&lt;route&gt;/</code> means the page's own folder, like <code>app/(main)/settings/</code>.</p>
+<noscript><p class="callout">JavaScript is off. Answer on paper; enable JavaScript for feedback.</p></noscript>
+<div class="quiz" data-options="components/ui|components|app/&lt;route&gt;/">
+<ol>
+<li class="q" data-answer="components/ui" data-why="It knows nothing about the app's data, and any app could use it. That's a primitive.">
+<div class="stem"><p>A <code>Tabs</code> control with keyboard arrows and an active underline. It takes labels and panels, and nothing else.</p></div>
+<label for="f-1">Your reason<textarea class="reason" id="f-1" rows="2"></textarea></label>
+</li>
+<li class="q" data-answer="app/&lt;route&gt;/" data-why="One user. Keep it next to its page until a second page needs it, the way api-key-form.tsx sits beside settings/page.tsx.">
+<div class="stem"><p>A form for email notification settings, used only on the Settings page.</p></div>
+<label for="f-2">Your reason<textarea class="reason" id="f-2" rows="2"></textarea></label>
+</li>
+<li class="q" data-answer="components" data-why="It knows the app's data (titles, progress), so it isn't a primitive. It has two users on different routes, so it moves up from the route folder.">
+<div class="stem"><p>A “continue watching” card that shows a title's progress, now needed on both Watch and the Library.</p></div>
+<label for="f-3">Your reason<textarea class="reason" id="f-3" rows="2"></textarea></label>
+</li>
+<li class="q" data-answer="components" data-why="It reads the catalog API's release data, so it isn't a primitive. Two routes use it, so it lives one level up from either route.">
+<div class="stem"><p>A <code>QualityPill</code> that takes a release object from the catalog API and picks a color for 4K, HD or SD. The title page and the search page both show it.</p></div>
+<label for="f-4">Your reason<textarea class="reason" id="f-4" rows="2"></textarea></label>
+</li>
+</ol>
+<div class="score"></div>
+</div>
+
+<h3>Has the truth split?</h3>
+<div class="quiz" data-options="Still one source|Truth has split">
+<ol>
+<li class="q" data-answer="Truth has split" data-why="Same hex, two names, and neither points at the other. Change the brand color and the primitive keeps the old one.">
+<div class="stem"><p><code>--primary: #e8a33d</code> and <code>--color-brand: #e8a33d</code>, both written as hex values.</p></div>
+<label for="s-1">Your reason<textarea class="reason" id="s-1" rows="2"></textarea></label>
+</li>
+<li class="q" data-answer="Still one source" data-why="One hex, one name, and the other name refers to it. Changing the brand color changes primary too.">
+<div class="stem"><p><code>--color-brand: #e8a33d</code> and <code>--primary: var(--color-brand)</code>.</p></div>
+<label for="s-2">Your reason<textarea class="reason" id="s-2" rows="2"></textarea></label>
+</li>
+<li class="q" data-answer="Truth has split" data-why="The color is shared but the button isn't. Padding, corners and the disabled look have twelve owners.">
+<div class="stem"><p>Twelve buttons all use <code>bg-brand</code>, each with its own padding and corner classes.</p></div>
+<label for="s-3">Your reason<textarea class="reason" id="s-3" rows="2"></textarea></label>
+</li>
+<li class="q" data-answer="Still one source" data-why="A prop on the shared primitive is an override on an instance. The link to the original is kept, so changes to Button still arrive.">
+<div class="stem"><p>Twelve places render <code>&lt;Button size="lg"&gt;</code> from <code>ui/button</code>.</p></div>
+<label for="s-4">Your reason<textarea class="reason" id="s-4" rows="2"></textarea></label>
+</li>
+</ol>
+<div class="score"></div>
+</div>
+
+<p>Tomorrow, without this page: name the four levels of the chain, and the one question that tells you whether a decision has split.</p>
+<div class="primary-source"><span class="label">Read next · primary source</span><a class="title" href="https://github.com/alan2207/bulletproof-react/blob/master/docs/project-structure.md">Project structure — Bulletproof React</a><p>A short page with a folder tree, feature folders, and the ESLint rule that makes imports go one way. Read it with one of your own app's <code>src/</code> folders open beside it.</p></div>
+</main>
+<footer class="lesson-foot">
+<p>Previous: <a href="0001-large-to-small.html">Large to small</a> · Next: <a href="0003-variants.html">Variants</a> · <a href="../reference/component-map.html">Printable component map</a> · <a href="../RESOURCES.md">Sources</a></p>
+<div class="ask"><strong>Bring questions back to chat.</strong> Ask about anything unclear, like how you'd move those 149 buttons onto the primitive without breaking a page, or whether Figma or code should own a given decision. We'll work through it together.</div>
+</footer>
+</body>
+</html>

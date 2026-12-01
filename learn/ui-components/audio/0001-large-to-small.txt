@@ -1,0 +1,64 @@
+Large to small: where a component comes from.
+UI Components, Lesson 01, 15 minutes.
+Every component is born the same way in Figma and in React: one original, many linked copies. This lesson is about finding the boxes on a screen and deciding which ones deserve to be born.
+Your win today: look at a screen, draw the boxes from large to small, name the tree, and say which boxes should become their own component and which should wait.
+Track map. Lesson 1, this one: where components come from. Lesson 2: one source of truth, and which folder each level lives in. Lesson 3: variants, and how they line up with Figma. Examples come from a real Next dot js media app built with shadcn slash ui. Its code is quoted here.
+
+Two birthplaces, one idea.
+A component starts as one original that you reuse as linked copies. Figma and React use different words for it, but the shape is the same. In Figma, a main component "defines the properties of the component," and an instance is "a copy of the component you can reuse in your designs. Instances are linked to the main component and receive any updates made to the component" (Figma: Guide to components).
+The same idea in a design tool and in code.
+The original. Figma: Main component. React (example app): A function in components slash ui slash button dot tsx.
+Each use. Figma: Instance. React (example app): An element: Button.
+Change every use at once. Figma: Edit the main component. React (example app): Edit the function.
+Tweak one use. Figma: Override a property on the instance. React (example app): Pass a prop.
+Break the link. Figma: Detach the instance. React (example app): Copy and paste the markup.
+The last row matters most. A detached instance and a pasted copy look fine on the day you make them. They stop getting updates, so the next change to the original skips them. Lesson 2 counts how often that happened in a real app.
+
+Draw the boxes, large to small.
+React's own guide starts here: "Start by drawing boxes around every component and subcomponent in the mockup and naming them. If you work with a designer, they may have already named these components in their design tool." For designers, it says, "consider how you would organize the design's layers" (React: Thinking in React).
+Then nest them: "Components that appear within another component in the mockup should appear as a child in the hierarchy." Figma's layers panel and the React component tree are the same tree, seen from two tools.
+
+Try it: a library page, layer by layer.
+Below is a simplified library page from the example app. The names are real file names from src slash components. Pick a layer on the left, as you would in Figma, or light up a whole level.
+The page has an interactive demo here. Try it when you're reading along.
+Press atoms. Eleven boxes light up, but they come from only four components. That ratio is the point of components: many boxes on screen, few originals in code.
+
+Five names for the levels.
+Brad Frost's atomic design borrows from chemistry: "atoms combine together to form molecules, which further combine to form organisms." Then templates "place components into a layout," and pages are "specific instances of templates that show what a UI looks like with real representative content in place."
+Atom. Plain meaning: Smallest useful piece. Splitting it loses its meaning. Example app: Button, Input, Switch.
+Molecule. Plain meaning: A few atoms doing one job together. Example app: PasswordInput, a search field.
+Organism. Plain meaning: A distinct section of the screen. Example app: PageHeader, MediaGrid, AppSidebar.
+Template. Plain meaning: The layout, with slots and no real content. Example app: The (main) route group's layout.
+Page. Plain meaning: The template filled with real data. Example app: The Library page showing your movies.
+Two warnings from the source. First, "atomic design is not a linear process, but rather a mental model." You don't build every atom before any page. Second, teams argue about the line between molecule and organism. That's fine. The names are there to help you talk about size, so don't treat them as a test.
+React says the same about order: you can build "top down" or "bottom up," and "on larger projects, it's easier to go bottom-up." Figma libraries work bottom-up: buttons and inputs are published first, and page files are made of their instances.
+
+When is a component born?
+Drawing a box doesn't mean the box needs its own file. Two tests decide it, and they pull in opposite directions.
+One job. Says: "A component should ideally only be concerned with one thing. If it ends up growing, it should be decomposed into smaller subcomponents.". Source: React.
+Wait for the pattern. Says: "Prefer duplication over the wrong abstraction." After a few copies, "the commonalities will scream at you for abstraction.". Source: Kent C. Dodds, AHA.
+The one-job test splits a component that grew too big. The wait-for-the-pattern test stops you from merging two things that only look alike today. If you merge too early, every difference becomes another if inside the shared component, and that's how you end up with an "abstraction [that] is basically your whole application in if statements."
+Rule of thumb. Split when one component does two jobs. Merge copies when they have the same job and change together: you have edited them together at least once and expect to again.
+
+Practice.
+
+Name the level.
+Write a short reason, then choose.
+Quiz time. 4 questions. The choices are: Atom, Molecule, Organism, or Template.
+Question 1. The example app's Switch: a single on slash off toggle.
+Question 2. PasswordInput: a text input plus an eye button that shows or hides the password.
+Question 3. AppSidebar: the brand, every nav link, and the user menu down the left edge.
+Question 4. A layout that puts the sidebar on the left and a main area on the right, and fills in nothing yet.
+Pause here, and answer on the page. Write your reason first, then pick.
+
+Born yet?
+Quiz time. 4 questions. The choices are: Extract it now, or Leave it inline.
+Question 1. The same brand-color "Save" button markup is pasted into many settings forms. You want to change its padding everywhere.
+Question 2. An empty-state message that appears on exactly one settings page.
+Question 3. Two cards look the same today. Next week one gets a progress bar and pause controls, and the other doesn't.
+Question 4. A 400-line page component fetches data, filters it, draws a table, and runs a confirm dialog.
+Pause here, and answer on the page. Write your reason first, then pick.
+Tomorrow, without this page: pick any screen in an app you use and draw its boxes from large to small. Name one box that should be born and one that should wait.
+Read next, primary source. Thinking in React, react.devStep 1 is exactly this lesson: draw boxes, name them, and nest them into a tree. The rest of the page carries the same tree into state and data.
+
+That's the end of the lesson. The quick reference sheet is linked at the bottom of the page. Bring any questions back to chat.

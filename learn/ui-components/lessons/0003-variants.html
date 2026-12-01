@@ -1,0 +1,143 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Component variants in Figma and in code: a 48-look Button, how each Figma component property maps to a React prop, and when a variant should be a new component instead.">
+<title>UI Components · Variants</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+<link rel="stylesheet" href="../assets/practice.css">
+<script src="../assets/quiz.js" defer></script>
+<link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../../favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="../../../apple-touch-icon.png">
+<script src="../../../assets/search.js" defer></script>
+</head>
+<body>
+<header class="masthead">
+  <p class="eyebrow"><span>UI Components</span><span class="sep">·</span><span>Lesson 03</span><span class="sep">·</span><span>15 minutes</span></p>
+  <h1>Variants: one component, many looks</h1>
+  <p class="standfirst">One file can draw 48 different buttons. This lesson maps each kind of Figma component property to a prop in code, and covers the one Figma property that shouldn't become a prop.</p>
+</header>
+<nav aria-label="Lesson sections"><a href="#one-file">48 looks</a> · <a href="#figma">Component sets</a> · <a href="#map">The map</a> · <a href="#state">The state trap</a> · <a href="#new">Variant or new?</a> · <a href="#practice">Practice</a> · <a href="../reference/component-map.html">Quick reference</a></nav>
+<main>
+<p class="lead">Your win today: given a component in Figma, write its props in code. Each Figma property becomes a <strong>variant</strong>, a <strong>boolean</strong>, <strong>children</strong>, or <strong>nothing at all</strong>.</p>
+<div class="callout"><span class="label">Before you start</span><p>This builds on <a href="0002-one-source-of-truth.html">lesson 2</a>. A prop on the shared primitive keeps the single source of truth, and a pasted copy splits it. Variants are how one primitive covers many looks without anyone pasting a copy.</p></div>
+
+<h2 id="one-file">1. One file, 48 looks</h2>
+<p>The example app's <code>components/ui/button.tsx</code> uses <a href="https://cva.style/docs">class-variance-authority</a> (cva), “a tiny library for building type-safe, variant-driven class names.” Here it is with the long class strings cut short:</p>
+<pre><code><span class="k">const</span> buttonVariants = cva(
+  <span class="c">"inline-flex items-center … focus-visible:ring-3 disabled:opacity-50 …"</span>,  <span class="c">// every button</span>
+  {
+    variants: {
+      variant: { default, outline, secondary, ghost, destructive, link },  <span class="c">// 6</span>
+      size: { default, xs, sm, lg, icon, <span class="c">"icon-xs"</span>, <span class="c">"icon-sm"</span>, <span class="c">"icon-lg"</span> },  <span class="c">// 8</span>
+    },
+    defaultVariants: { variant: <span class="c">"default"</span>, size: <span class="c">"default"</span> },
+  }
+)
+
+<span class="k">function</span> Button({ className, variant = <span class="c">"default"</span>, size = <span class="c">"default"</span>, ...props }) {
+  <span class="k">return</span> &lt;ButtonPrimitive data-slot=<span class="c">"button"</span>
+    className={cn(buttonVariants({ variant, size, className }))} {...props} /&gt;
+}</code></pre>
+<div class="tablewrap"><table>
+<thead><tr><th scope="col">Part</th><th scope="col">Job</th></tr></thead>
+<tbody>
+<tr><td>First string</td><td>Classes every button gets: shape, focus ring, disabled look</td></tr>
+<tr><td><code>variants</code></td><td>Each key is a prop, and each value is one look</td></tr>
+<tr><td><code>defaultVariants</code></td><td>What you get with no props</td></tr>
+<tr><td><code>VariantProps&lt;typeof buttonVariants&gt;</code></td><td>TypeScript prop types generated from the same object, so a typo like <code>variant="primay"</code> fails to compile</td></tr>
+</tbody></table></div>
+<p><strong>6 × 8 = 48</strong> combinations, all from one object. cva's docs describe the problem it solves: “manually matching classes to props, and manually adding types.” The type and the class list are generated from the same object, so they can't drift apart.</p>
+
+<h2 id="figma">2. Figma's version: the component set</h2>
+<p>Figma groups variants into a <strong>component set</strong>. “Variant properties are the variable aspects of our component. For example: the properties of a button component could be the size, state, or color,” and “values are the different options available for each property” (<a href="https://help.figma.com/hc/en-us/articles/360056440594-Create-and-use-variants">Figma: Create and use variants</a>).</p>
+<p>Two lines from that page match cva closely. “All variants within the component set should use the same properties and values,” which is what one <code>variants</code> object gives you. And “you don't need to have a component for every possible combination,” which is true in code too: nobody draws a 48-cell grid. Figma also says you can “map your properties and values to code components,” and <a href="https://developers.figma.com/docs/code-connect/">Code Connect</a> is the tool for that mapping.</p>
+
+<h2 id="map">3. The map: every Figma property, in code</h2>
+<p>Figma has five kinds of component property (<a href="https://help.figma.com/hc/en-us/articles/5579474826519-Explore-component-properties">Figma: Explore component properties</a>). Each one has a usual home in React.</p>
+<div class="tablewrap"><table>
+<thead><tr><th scope="col">Figma property</th><th scope="col">Figma says it's for</th><th scope="col">React prop</th><th scope="col">Example Button</th></tr></thead>
+<tbody>
+<tr><td><strong>Variant</strong></td><td>“states, sizes, or colors”</td><td>A union prop from cva</td><td><code>variant</code>, <code>size</code></td></tr>
+<tr><td><strong>Boolean</strong></td><td>Showing or hiding a layer, “such as an icon on a button”</td><td>A boolean prop, or an optional child</td><td>An icon placed in <code>children</code></td></tr>
+<tr><td><strong>Text</strong></td><td>“Which text content can be changed”</td><td><code>children</code> or a string prop</td><td><code>children</code></td></tr>
+<tr><td><strong>Instance swap</strong></td><td>“Which instances can be swapped”</td><td>An element prop, like <code>icon={&lt;Play /&gt;}</code></td><td>Any lucide icon as a child</td></tr>
+<tr><td><strong>Slot</strong></td><td>“A flexible area … where you can add, edit, and rearrange content”</td><td><code>children</code></td><td><code>children</code></td></tr>
+</tbody></table></div>
+<p>Figma's own advice keeps the variant count down: “if a design system contains buttons with and without an icon, instead of creating variants for each state, apply a boolean property to the icon's layer visibility.” Code follows the same rule. A yes/no choice shouldn't double your variant grid.</p>
+
+<h2 id="state">4. The state trap</h2>
+<p>Figma's example variant property is <em>state</em>, with values “default, hover, pressed, and disabled.” In a design file that's the only way to show what hover looks like. <strong>In code, none of those should be a prop.</strong> The browser already knows when you're hovering, pressing or focusing, so the primitive's first class string handles them:</p>
+<div class="tablewrap"><table>
+<thead><tr><th scope="col">Figma state value</th><th scope="col">In the example Button</th></tr></thead>
+<tbody>
+<tr><td>hover</td><td><code>hover:bg-primary/80</code> (inside each variant)</td></tr>
+<tr><td>pressed</td><td><code>active:…translate-y-px</code></td></tr>
+<tr><td>focused</td><td><code>focus-visible:ring-3</code></td></tr>
+<tr><td>disabled</td><td>The real <code>disabled</code> attribute, styled by <code>disabled:opacity-50</code></td></tr>
+</tbody></table></div>
+<p>A <code>state="hover"</code> prop would let code claim a button is hovered when it isn't. Map Figma's state property to <strong>CSS</strong>, not to a prop. Code Connect's prop mapping is the place to record that it maps to nothing.</p>
+
+<h2 id="new">5. Variant or new component?</h2>
+<div class="tablewrap"><table>
+<thead><tr><th scope="col">If the change…</th><th scope="col">Make it</th><th scope="col">Example</th></tr></thead>
+<tbody>
+<tr><td>Changes the look, same job and same parts</td><td><strong>A variant value</strong></td><td><code>variant="destructive"</code></td></tr>
+<tr><td>Shows or hides one part</td><td><strong>A boolean</strong> (or a child)</td><td>Leading icon on or off</td></tr>
+<tr><td>Follows the user's pointer, focus or a native attribute</td><td><strong>CSS state</strong>, no prop</td><td>Hover, pressed, disabled</td></tr>
+<tr><td>Adds new parts or new behavior</td><td><strong>A new component</strong> that uses the old one</td><td>A split button with a menu</td></tr>
+</tbody></table></div>
+<p>The last row connects back to <a href="0001-large-to-small.html">lesson 1</a>'s one-job test. A variant that brings its own parts and its own logic is a second job, and that's when the <code>if</code> statements start. The example's <code>size="icon"</code> stays a variant because an icon button is still one button with the same parts and a square shape. The cost of a new variant also multiplies. Adding a <code>loading</code> boolean to Button's 48 combinations gives you <strong>96</strong> to keep consistent.</p>
+
+<h2 id="practice">6. Practice</h2>
+<h3>What kind of prop?</h3>
+<p>Write a short reason, then choose.</p>
+<noscript><p class="callout">JavaScript is off. Answer on paper; enable JavaScript for feedback.</p></noscript>
+<div class="quiz" data-options="A variant value|A boolean prop|A new component|Just CSS state">
+<ol>
+<li class="q" data-answer="A variant value" data-why="Same job, same parts, different look. Add warning to the variant key and cva generates the type.">
+<div class="stem"><p>The design adds a “warning” button: amber fill, same shape and size as the others.</p></div>
+<label for="v-1">Your reason<textarea class="reason" id="v-1" rows="2"></textarea></label>
+</li>
+<li class="q" data-answer="A boolean prop" data-why="Figma's own advice: show or hide the icon layer with a boolean property instead of doubling the variants.">
+<div class="stem"><p>In Figma, half the buttons in the set show a leading icon and half don't.</p></div>
+<label for="v-2">Your reason<textarea class="reason" id="v-2" rows="2"></textarea></label>
+</li>
+<li class="q" data-answer="Just CSS state" data-why="The browser knows when the pointer is over the button. A hover: class handles it, and a prop would let code lie about it.">
+<div class="stem"><p>The Figma set has a <code>State=Hover</code> variant with a slightly darker fill.</p></div>
+<label for="v-3">Your reason<textarea class="reason" id="v-3" rows="2"></textarea></label>
+</li>
+<li class="q" data-answer="A new component" data-why="It brings new parts (an arrow, a menu) and new behavior (open, close, keyboard). Build a SplitButton that uses Button inside.">
+<div class="stem"><p>A button with a main action plus a small arrow on its right that opens a menu of other actions.</p></div>
+<label for="v-4">Your reason<textarea class="reason" id="v-4" rows="2"></textarea></label>
+</li>
+<li class="q" data-answer="A variant value" data-why="A new size is a new look for the same parts, and Button already has a size key with xs and sm.">
+<div class="stem"><p>Tables need a more compact button, shorter and with less padding.</p></div>
+<label for="v-5">Your reason<textarea class="reason" id="v-5" rows="2"></textarea></label>
+</li>
+</ol>
+<div class="score"></div>
+</div>
+
+<h3>Count the grid</h3>
+<div class="quiz" data-options="72 variants|24 variants|9 variants">
+<ol>
+<li class="q" data-answer="9 variants" data-why="State goes to CSS, and Icon becomes a boolean property, so neither multiplies the grid. 3 types × 3 sizes = 9.">
+<div class="stem"><p>A Figma button set has Type (3 values) × Size (3) × State (4) × Icon on/off (2), which is 72 variants. You move State to CSS and turn Icon into a boolean property. How many variants are left in the set?</p></div>
+<label for="g-1">Your reason<textarea class="reason" id="g-1" rows="2"></textarea></label>
+</li>
+</ol>
+<div class="score"></div>
+</div>
+
+<p>Tomorrow, without this page: name the five Figma property types and the React prop for each, plus the one Figma property that becomes CSS.</p>
+<div class="primary-source"><span class="label">Read next · primary source</span><a class="title" href="https://help.figma.com/hc/en-us/articles/5579474826519-Explore-component-properties">Explore component properties — Figma Learn</a><p>The designer's side of this lesson: all five property types, with examples. Keep the map in section 3 open while you read it.</p></div>
+</main>
+<footer class="lesson-foot">
+<p>Previous: <a href="0002-one-source-of-truth.html">One source of truth</a> · <a href="../reference/component-map.html">Printable component map</a> · <a href="../MISSION.md">Mission</a> · <a href="../RESOURCES.md">Sources</a></p>
+<div class="ask"><strong>Bring questions back to chat.</strong> Ask about anything unclear, like how cva's compoundVariants fit in, or how to map a component you already have in Figma. We'll work through it together.</div>
+</footer>
+</body>
+</html>

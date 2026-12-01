@@ -1,0 +1,63 @@
+Variants: one component, many looks.
+UI Components, Lesson 03, 15 minutes.
+One file can draw 48 different buttons. This lesson maps each kind of Figma component property to a prop in code, and covers the one Figma property that shouldn't become a prop.
+Your win today: given a component in Figma, write its props in code. Each Figma property becomes a variant, a boolean, children, or nothing at all.
+Before you start. This builds on lesson 2. A prop on the shared primitive keeps the single source of truth, and a pasted copy splits it. Variants are how one primitive covers many looks without anyone pasting a copy.
+
+One file, 48 looks.
+The example app's components slash ui slash button dot tsx uses class-variance-authority (cva), "a tiny library for building type-safe, variant-driven class names." Here it is with the long class strings cut short:
+The code for this part is on the page.
+First string. Job: Classes every button gets: shape, focus ring, disabled look.
+variants. Job: Each key is a prop, and each value is one look.
+defaultVariants. Job: What you get with no props.
+VariantPropstypeof. Job: TypeScript prop types generated from the same object, so a typo like variant="primay" fails to compile.
+6 times 8 = 48 combinations, all from one object. cva's docs describe the problem it solves: "manually matching classes to props, and manually adding types." The type and the class list are generated from the same object, so they can't drift apart.
+
+Figma's version: the component set.
+Figma groups variants into a component set. "Variant properties are the variable aspects of our component. For example: the properties of a button component could be the size, state, or color," and "values are the different options available for each property" (Figma: Create and use variants).
+Two lines from that page match cva closely. "All variants within the component set should use the same properties and values," which is what one variants object gives you. And "you don't need to have a component for every possible combination," which is true in code too: nobody draws a 48-cell grid. Figma also says you can "map your properties and values to code components," and Code Connect is the tool for that mapping.
+
+The map: every Figma property, in code.
+Figma has five kinds of component property (Figma: Explore component properties). Each one has a usual home in React.
+Variant. Figma says it's for: "states, sizes, or colors". React prop: A union prop from cva. Example Button: variant, size.
+Boolean. Figma says it's for: Showing or hiding a layer, "such as an icon on a button". React prop: A boolean prop, or an optional child. Example Button: An icon placed in children.
+Text. Figma says it's for: "Which text content can be changed". React prop: children or a string prop. Example Button: children.
+Instance swap. Figma says it's for: "Which instances can be swapped". React prop: An element prop, like icon={Play}. Example Button: Any lucide icon as a child.
+Slot. Figma says it's for: "A flexible area where you can add, edit, and rearrange content". React prop: children. Example Button: children.
+Figma's own advice keeps the variant count down: "if a design system contains buttons with and without an icon, instead of creating variants for each state, apply a boolean property to the icon's layer visibility." Code follows the same rule. A yes slash no choice shouldn't double your variant grid.
+
+The state trap.
+Figma's example variant property is state, with values "default, hover, pressed, and disabled." In a design file that's the only way to show what hover looks like. In code, none of those should be a prop. The browser already knows when you're hovering, pressing or focusing, so the primitive's first class string handles them:
+hover. In the example Button: hover:bg-primary slash 80 (inside each variant).
+pressed. In the example Button: active:translate-y-px.
+focused. In the example Button: focus-visible:ring-3.
+disabled. In the example Button: The real disabled attribute, styled by disabled:opacity-50.
+A state="hover" prop would let code claim a button is hovered when it isn't. Map Figma's state property to CSS, not to a prop. Code Connect's prop mapping is the place to record that it maps to nothing.
+
+Variant or new component?
+Changes the look, same job and same parts. Make it: A variant value. Example: variant="destructive"
+Shows or hides one part. Make it: A boolean (or a child). Example: Leading icon on or off.
+Follows the user's pointer, focus or a native attribute. Make it: CSS state, no prop. Example: Hover, pressed, disabled.
+Adds new parts or new behavior. Make it: A new component that uses the old one. Example: A split button with a menu.
+The last row connects back to lesson 1's one-job test. A variant that brings its own parts and its own logic is a second job, and that's when the if statements start. The example's size="icon" stays a variant because an icon button is still one button with the same parts and a square shape. The cost of a new variant also multiplies. Adding a loading boolean to Button's 48 combinations gives you 96 to keep consistent.
+
+Practice.
+
+What kind of prop?
+Write a short reason, then choose.
+Quiz time. 5 questions. The choices are: A variant value, A boolean prop, A new component, or Just CSS state.
+Question 1. The design adds a "warning" button: amber fill, same shape and size as the others.
+Question 2. In Figma, half the buttons in the set show a leading icon and half don't.
+Question 3. The Figma set has a State=Hover variant with a slightly darker fill.
+Question 4. A button with a main action plus a small arrow on its right that opens a menu of other actions.
+Question 5. Tables need a more compact button, shorter and with less padding.
+Pause here, and answer on the page. Write your reason first, then pick.
+
+Count the grid.
+Quiz time. 1 question. The choices are: 72 variants, 24 variants, or 9 variants.
+Question 1. A Figma button set has Type (3 values) times Size (3) times State (4) times Icon on slash off (2), which is 72 variants. You move State to CSS and turn Icon into a boolean property. How many variants are left in the set?
+Pause here, and answer on the page. Write your reason first, then pick.
+Tomorrow, without this page: name the five Figma property types and the React prop for each, plus the one Figma property that becomes CSS.
+Read next, primary source. Explore component properties, Figma LearnThe designer's side of this lesson: all five property types, with examples. Keep the map in section 3 open while you read it.
+
+That's the end of the lesson. The quick reference sheet is linked at the bottom of the page. Bring any questions back to chat.

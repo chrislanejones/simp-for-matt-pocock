@@ -1,0 +1,200 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<meta name="description" content="Where a UI component comes from: how Figma and React give birth to components, how to break a screen from large to small, and when a piece earns its own component.">
+<title>UI Components · Large to small</title>
+<link rel="stylesheet" href="../assets/lesson.css">
+<link rel="stylesheet" href="../assets/practice.css">
+<link rel="stylesheet" href="../assets/layers.css">
+<script src="../assets/quiz.js" defer></script>
+<script src="../assets/layers.js" defer></script>
+<link rel="icon" href="../../../favicon.svg" type="image/svg+xml">
+<link rel="icon" href="../../../favicon.ico" sizes="48x48">
+<link rel="apple-touch-icon" href="../../../apple-touch-icon.png">
+<script src="../../../assets/search.js" defer></script>
+</head>
+<body>
+<header class="masthead">
+  <p class="eyebrow"><span>UI Components</span><span class="sep">·</span><span>Lesson 01</span><span class="sep">·</span><span>15 minutes</span></p>
+  <h1>Large to small: where a component comes from</h1>
+  <p class="standfirst">Every component is born the same way in Figma and in React: one original, many linked copies. This lesson is about finding the boxes on a screen and deciding which ones deserve to be born.</p>
+</header>
+<nav aria-label="Lesson sections"><a href="#born">Two birthplaces</a> · <a href="#boxes">Draw the boxes</a> · <a href="#levels">Five levels</a> · <a href="#when">When it's born</a> · <a href="#practice">Practice</a> · <a href="../reference/component-map.html">Quick reference</a></nav>
+<main>
+<p class="lead">Your win today: look at a screen, draw the boxes from <strong>large to small</strong>, name the tree, and say which boxes should become <strong>their own component</strong> and which should wait.</p>
+<div class="callout"><span class="label">Track map</span><p>Lesson 1, this one: where components come from. <a href="0002-one-source-of-truth.html">Lesson 2</a>: one source of truth, and which folder each level lives in. <a href="0003-variants.html">Lesson 3</a>: variants, and how they line up with Figma. Examples come from a real Next.js media app built with shadcn/ui. Its code is quoted here.</p></div>
+
+<h2 id="born">1. Two birthplaces, one idea</h2>
+<p>A component starts as one original that you reuse as linked copies. Figma and React use different words for it, but the shape is the same. In Figma, a <strong>main component</strong> “defines the properties of the component,” and an <strong>instance</strong> is “a copy of the component you can reuse in your designs. Instances are linked to the main component and receive any updates made to the component” (<a href="https://help.figma.com/hc/en-us/articles/360038662654-Guide-to-components-in-Figma">Figma: Guide to components</a>).</p>
+<div class="tablewrap"><table>
+<caption>The same idea in a design tool and in code.</caption>
+<thead><tr><th scope="col">Idea</th><th scope="col">Figma</th><th scope="col">React (example app)</th></tr></thead>
+<tbody>
+<tr><td>The original</td><td><strong>Main component</strong></td><td>A function in <code>components/ui/button.tsx</code></td></tr>
+<tr><td>Each use</td><td><strong>Instance</strong></td><td>An element: <code>&lt;Button /&gt;</code></td></tr>
+<tr><td>Change every use at once</td><td>Edit the main component</td><td>Edit the function</td></tr>
+<tr><td>Tweak one use</td><td>Override a property on the instance</td><td>Pass a prop</td></tr>
+<tr><td>Break the link</td><td>Detach the instance</td><td>Copy and paste the markup</td></tr>
+</tbody></table></div>
+<p>The last row matters most. A detached instance and a pasted copy look fine on the day you make them. They stop getting updates, so the next change to the original skips them. <a href="0002-one-source-of-truth.html">Lesson 2</a> counts how often that happened in a real app.</p>
+
+<h2 id="boxes">2. Draw the boxes, large to small</h2>
+<p>React's own guide starts here: “Start by drawing boxes around every component and subcomponent in the mockup and naming them. If you work with a designer, they may have already named these components in their design tool.” For designers, it says, “consider how you would organize the design's layers” (<a href="https://react.dev/learn/thinking-in-react">React: Thinking in React</a>).</p>
+<p>Then nest them: “Components that appear within another component in the mockup should appear as a child in the hierarchy.” Figma's layers panel and the React component tree are the same tree, seen from two tools.</p>
+
+<h3>Try it: a library page, layer by layer</h3>
+<p>Below is a simplified library page from the example app. The names are real file names from <code>src/components</code>. Pick a layer on the left, as you would in Figma, or light up a whole level.</p>
+<div class="layers-demo">
+  <div class="panel">
+    <p class="panel-title">Layers</p>
+    <ul>
+      <li><button type="button" class="layer" data-target="L-page">LibraryView <span class="tag">page</span></button>
+        <ul>
+          <li><button type="button" class="layer" data-target="L-header">PageHeader <span class="tag">organism</span></button>
+            <ul>
+              <li><button type="button" class="layer" data-target="L-search">SearchBar <span class="tag">molecule</span></button>
+                <ul>
+                  <li><button type="button" class="layer" data-target="L-input">Input <span class="tag">atom</span></button></li>
+                  <li><button type="button" class="layer" data-target="L-go">Button <span class="tag">atom</span></button></li>
+                </ul>
+              </li>
+            </ul>
+          </li>
+          <li><button type="button" class="layer" data-target="L-grid">MediaGrid <span class="tag">organism</span></button>
+            <ul>
+              <li><button type="button" class="layer" data-target="L-card1">MediaCard <span class="tag">molecule</span></button>
+                <ul>
+                  <li><button type="button" class="layer" data-target="L-poster1">Poster <span class="tag">atom</span></button></li>
+                  <li><button type="button" class="layer" data-target="L-badge1">Badge <span class="tag">atom</span></button></li>
+                  <li><button type="button" class="layer" data-target="L-play1">Button <span class="tag">atom</span></button></li>
+                </ul>
+              </li>
+              <li><button type="button" class="layer" data-target="L-card2">MediaCard <span class="tag">molecule</span></button></li>
+              <li><button type="button" class="layer" data-target="L-card3">MediaCard <span class="tag">molecule</span></button></li>
+            </ul>
+          </li>
+        </ul>
+      </li>
+    </ul>
+    <div class="levels" role="group" aria-label="Light up a whole level">
+      <button type="button" data-level="organism">organisms</button>
+      <button type="button" data-level="molecule">molecules</button>
+      <button type="button" data-level="atom">atoms</button>
+    </div>
+    <p class="status"></p>
+  </div>
+  <div class="mock" id="L-page" data-level="page" data-name="LibraryView">
+    <div class="m-header" id="L-header" data-level="organism" data-name="PageHeader">
+      <span class="m-h1">Library</span>
+      <span class="m-search" id="L-search" data-level="molecule" data-name="SearchBar">
+        <span class="m-input" id="L-input" data-level="atom" data-name="Input">Search…</span>
+        <span class="m-btn" id="L-go" data-level="atom" data-name="Button">Go</span>
+      </span>
+    </div>
+    <div class="m-grid" id="L-grid" data-level="organism" data-name="MediaGrid">
+      <div class="m-card" id="L-card1" data-level="molecule" data-name="MediaCard">
+        <div class="m-poster" id="L-poster1" data-level="atom" data-name="Poster"></div>
+        <span class="m-title">Night Train</span>
+        <span class="m-row"><span class="m-badge" id="L-badge1" data-level="atom" data-name="Badge">4K</span><span class="m-btn" id="L-play1" data-level="atom" data-name="Button">Play</span></span>
+      </div>
+      <div class="m-card" id="L-card2" data-level="molecule" data-name="MediaCard">
+        <div class="m-poster" data-level="atom" data-name="Poster"></div>
+        <span class="m-title">Low Tide</span>
+        <span class="m-row"><span class="m-badge" data-level="atom" data-name="Badge">HD</span><span class="m-btn" data-level="atom" data-name="Button">Play</span></span>
+      </div>
+      <div class="m-card" id="L-card3" data-level="molecule" data-name="MediaCard">
+        <div class="m-poster" data-level="atom" data-name="Poster"></div>
+        <span class="m-title">Breakwater</span>
+        <span class="m-row"><span class="m-badge" data-level="atom" data-name="Badge">HD</span><span class="m-btn" data-level="atom" data-name="Button">Play</span></span>
+      </div>
+    </div>
+  </div>
+</div>
+<noscript><p class="callout">JavaScript is off, so the layer picker can't light boxes. The layer list still shows the tree.</p></noscript>
+<p>Press <strong>atoms</strong>. Eleven boxes light up, but they come from only four components. That ratio is the point of components: many boxes on screen, few originals in code.</p>
+
+<h2 id="levels">3. Five names for the levels</h2>
+<p>Brad Frost's <a href="https://atomicdesign.bradfrost.com/chapter-2/">atomic design</a> borrows from chemistry: “atoms combine together to form molecules, which further combine to form organisms.” Then templates “place components into a layout,” and pages are “specific instances of templates that show what a UI looks like with real representative content in place.”</p>
+<div class="tablewrap"><table>
+<thead><tr><th scope="col">Level</th><th scope="col">Plain meaning</th><th scope="col">Example app</th></tr></thead>
+<tbody>
+<tr><td><strong>Atom</strong></td><td>Smallest useful piece. Splitting it loses its meaning.</td><td><code>Button</code>, <code>Input</code>, <code>Switch</code></td></tr>
+<tr><td><strong>Molecule</strong></td><td>A few atoms doing one job together</td><td><code>PasswordInput</code>, a search field</td></tr>
+<tr><td><strong>Organism</strong></td><td>A distinct section of the screen</td><td><code>PageHeader</code>, <code>MediaGrid</code>, <code>AppSidebar</code></td></tr>
+<tr><td><strong>Template</strong></td><td>The layout, with slots and no real content</td><td>The <code>(main)</code> route group's layout</td></tr>
+<tr><td><strong>Page</strong></td><td>The template filled with real data</td><td>The Library page showing your movies</td></tr>
+</tbody></table></div>
+<p>Two warnings from the source. First, “atomic design is not a linear process, but rather a mental model.” You don't build every atom before any page. Second, teams argue about the line between molecule and organism. That's fine. The names are there to help you talk about size, so don't treat them as a test.</p>
+<p>React says the same about order: you can build “top down” or “bottom up,” and “on larger projects, it's easier to go bottom-up.” Figma libraries work bottom-up: buttons and inputs are published first, and page files are made of their instances.</p>
+
+<h2 id="when">4. When is a component born?</h2>
+<p>Drawing a box doesn't mean the box needs its own file. Two tests decide it, and they pull in opposite directions.</p>
+<div class="tablewrap"><table>
+<thead><tr><th scope="col">Test</th><th scope="col">Says</th><th scope="col">Source</th></tr></thead>
+<tbody>
+<tr><td><strong>One job</strong></td><td>“A component should ideally only be concerned with one thing. If it ends up growing, it should be decomposed into smaller subcomponents.”</td><td><a href="https://react.dev/learn/thinking-in-react">React</a></td></tr>
+<tr><td><strong>Wait for the pattern</strong></td><td>“Prefer duplication over the wrong abstraction.” After a few copies, “the commonalities will scream at you for abstraction.”</td><td><a href="https://kentcdodds.com/blog/aha-programming">Kent C. Dodds, AHA</a></td></tr>
+</tbody></table></div>
+<p>The one-job test splits a component that grew too big. The wait-for-the-pattern test stops you from merging two things that only look alike today. If you merge too early, every difference becomes another <code>if</code> inside the shared component, and that's how you end up with an “abstraction [that] is basically your whole application in if statements.”</p>
+<div class="callout"><span class="label">Rule of thumb</span><p>Split when one component does two jobs. Merge copies when they have the same job and <em>change together</em>: you have edited them together at least once and expect to again.</p></div>
+
+<h2 id="practice">5. Practice</h2>
+<h3>Name the level</h3>
+<p>Write a short reason, then choose.</p>
+<noscript><p class="callout">JavaScript is off. Answer on paper; enable JavaScript for feedback.</p></noscript>
+<div class="quiz" data-options="Atom|Molecule|Organism|Template">
+<ol>
+<li class="q" data-answer="Atom" data-why="It's one control with one job, and splitting it leaves nothing useful. The example app keeps it in components/ui with the other atoms.">
+<div class="stem"><p>The example app's <code>Switch</code>: a single on/off toggle.</p></div>
+<label for="a-1">Your reason<textarea class="reason" id="a-1" rows="2"></textarea></label>
+</li>
+<li class="q" data-answer="Molecule" data-why="Two or three atoms (an input and a show/hide button) doing one job together. It's not a whole screen section.">
+<div class="stem"><p><code>PasswordInput</code>: a text input plus an eye button that shows or hides the password.</p></div>
+<label for="a-2">Your reason<textarea class="reason" id="a-2" rows="2"></textarea></label>
+</li>
+<li class="q" data-answer="Organism" data-why="A distinct section of the screen, built from molecules and atoms: a brand mark, nav links, a user menu.">
+<div class="stem"><p><code>AppSidebar</code>: the brand, every nav link, and the user menu down the left edge.</p></div>
+<label for="a-3">Your reason<textarea class="reason" id="a-3" rows="2"></textarea></label>
+</li>
+<li class="q" data-answer="Template" data-why="It sets where things go and holds no real content. Fill its slots with your movies and it becomes a page.">
+<div class="stem"><p>A layout that puts the sidebar on the left and a main area on the right, and fills in nothing yet.</p></div>
+<label for="a-4">Your reason<textarea class="reason" id="a-4" rows="2"></textarea></label>
+</li>
+</ol>
+<div class="score"></div>
+</div>
+
+<h3>Born yet?</h3>
+<div class="quiz" data-options="Extract it now|Leave it inline">
+<ol>
+<li class="q" data-answer="Extract it now" data-why="Same job, same look, and you want to change them together. That's the pattern AHA says to wait for, and it has arrived many times over.">
+<div class="stem"><p>The same brand-color “Save” button markup is pasted into many settings forms. You want to change its padding everywhere.</p></div>
+<label for="b-1">Your reason<textarea class="reason" id="b-1" rows="2"></textarea></label>
+</li>
+<li class="q" data-answer="Leave it inline" data-why="One use and no pattern yet. A component here adds a file and an import but saves no work.">
+<div class="stem"><p>An empty-state message that appears on exactly one settings page.</p></div>
+<label for="b-2">Your reason<textarea class="reason" id="b-2" rows="2"></textarea></label>
+</li>
+<li class="q" data-answer="Leave it inline" data-why="They look alike today but are about to change apart. Merging them now builds the wrong abstraction, with an if for every difference.">
+<div class="stem"><p>Two cards look the same today. Next week one gets a progress bar and pause controls, and the other doesn't.</p></div>
+<label for="b-3">Your reason<textarea class="reason" id="b-3" rows="2"></textarea></label>
+</li>
+<li class="q" data-answer="Extract it now" data-why="One component doing several jobs fails the one-job test. Split out the table and the dialog so each can be read and changed alone.">
+<div class="stem"><p>A 400-line page component fetches data, filters it, draws a table, and runs a confirm dialog.</p></div>
+<label for="b-4">Your reason<textarea class="reason" id="b-4" rows="2"></textarea></label>
+</li>
+</ol>
+<div class="score"></div>
+</div>
+
+<p>Tomorrow, without this page: pick any screen in an app you use and draw its boxes from large to small. Name one box that should be born and one that should wait.</p>
+<div class="primary-source"><span class="label">Read next · primary source</span><a class="title" href="https://react.dev/learn/thinking-in-react">Thinking in React — react.dev</a><p>Step 1 is exactly this lesson: draw boxes, name them, and nest them into a tree. The rest of the page carries the same tree into state and data.</p></div>
+</main>
+<footer class="lesson-foot">
+<p>Next: <a href="0002-one-source-of-truth.html">One source of truth, and where it lives</a> · <a href="../reference/component-map.html">Printable component map</a> · <a href="../MISSION.md">Mission</a> · <a href="../RESOURCES.md">Sources</a></p>
+<div class="ask"><strong>Bring questions back to chat.</strong> Ask about anything unclear, like where the molecule-organism line falls in your own app, or whether a component you're about to write should wait. We'll work through it together.</div>
+</footer>
+</body>
+</html>

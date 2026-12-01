@@ -1,0 +1,90 @@
+Pages that remember.
+Page Memory, Lesson 01, 20 minutes.
+How a media app keeps page 3 of Comedy on page 3 when you press Back, in one small file and four moves.
+Your win today: explain the four moves behind a media app's page memory, and predict what a page shows after Back, a reload, or a new tab.
+Where this comes from. One change to a Next dot js media app: a new file, src slash lib slash session-cache dot ts, plus small edits to five pages. The code is quoted here as it shipped.
+
+The problem: Back threw your work away.
+The example is a Next dot js media app. Leaving a page unmounts its React components, and their state goes with them. So you'd set filters, page to 3, open a poster, press Back, and land on page 1 with everything reset. Worse, a release table that took up to 20 seconds to fill started over from blank.
+The five pages the commit changed.
+Title page: release table. What comes back: The rows, labeled "Checked 3 min ago, refreshing". Max age: 1 hr.
+Title page: season picker. What comes back: The season you were on, and episode lists already fetched. Max age: 6 hr.
+Search. What comes back: Last query, kind and results, labeled "from 4 min ago". Max age: 1 hr.
+Upcoming. What comes back: Filters, page, view, studio, search box and results. Max age: 6 hr.
+A second catalog page. What comes back: Catalog, search and results. Max age: 6 hr.
+Availability numbers go stale in minutes, so the two pages showing live release data get one hour. Filters and page numbers don't go stale, so they get six.
+
+The helper: 42 lines, no dependencies.
+The code for this part is on the page.
+PREFIX. Why it's there: Keeps the app's keys apart from anything else on the same origin.
+{ at, value } envelope. Why it's there: Every save carries its own timestamp, so the reader can judge age and label it.
+maxAgeMs on read. Why it's there: The caller decides what counts as stale. Nothing expires on a timer.
+Shape check. Why it's there: Ignores a value that isn't an envelope, rather than restoring junk.
+try / catch everywhere. Why it's there: Blocked storage throws SecurityError; a full store throws QuotaExceededError. Either way the answer is "not saved."
+Both errors are real: MDN lists SecurityError for blocked storage, and MDN lists QuotaExceededError for setItem. Losing a cached page costs nothing, which is why swallowing them is the right call here. It would be the wrong call for user data.
+
+Try it live.
+This panel runs a vanilla JavaScript copy of the same helper, in this tab's own sessionStorage.
+The page has an interactive demo here. Try it when you're reading along.
+Pick Comedy, page 3, then reload. Expect: Restored, with its age.
+Copy this URL into a new tab. Expect: Starts fresh: storage is per tab.
+Untick the gate, pick Drama page 4, reload. Expect: Your choice is gone: defaults were saved first.
+
+The four moves.
+1. Move: Store per tab in sessionStorage. What goes wrong without it: localStorage would leak one tab's filters into every tab and every visit.
+2. Move: Stamp, then expire on read. What goes wrong without it: Hour-old availability numbers shown as if live.
+3. Move: Read after mount. What goes wrong without it: The server render has no storage, so the HTML and first client render disagree.
+4. Move: Gate the save until the restore runs. What goes wrong without it: The first render's defaults overwrite what was saved.
+
+Move 1: why sessionStorage.
+MDN: a page session "survives over page reloads and restores," "opening a page in a new tab or window creates a new session," and closing the tab clears it. That matches the goal exactly: pressing Back is the same tab; a new tab is a fresh look.
+
+Move 3: read after mount.
+Next dot js renders client components on the server first. Reading browser storage during render is a listed cause in Next dot js's hydration error page, which recommends useEffect instead. So every page restores inside an effect:
+The code for this part is on the page.
+The setTimeout(0): The app runs eslint-plugin-react-hooks 7, whose set-state-in-effect rule flags calling setState synchronously in an effect body. Deferring one tick moves the calls into a callback. The cost is one extra frame showing the defaults before the restore lands.
+
+Move 4: why the gate is a key, not a boolean.
+Effects run in order on mount. Without the gate, the save effect fires on the very first render, writing the defaults over the saved value before the deferred restore reads it. That's the bug the demo replays.
+The Upcoming page goes one step further. Its key includes the path and source (upcoming:${pathname}:${source}), so the key can change while the component stays mounted, say from Movies to TV. A plain restored = true flag would then let the Movies state save under the TV key before TV's restore ran. Storing which key was restored closes that gap.
+
+Predict what the page shows.
+Write a short reason, then choose. Use the max ages from section 1.
+Quiz time. 5 questions. The choices are: Shows saved state, or Starts out fresh.
+Question 1. You open a title page, wait for its release table, go elsewhere, then press Back in the same tab 10 minutes later.
+Question 2. You copy the Upcoming page's URL from that tab into a brand-new tab.
+Question 3. You reload the search page 2 hours after your last search, same tab.
+Question 4. You reload the Upcoming page 2 hours after leaving it on Comedy, page 3, same tab.
+Question 5. The browser is set to block this site from storing data, and you press Back to a page you just left.
+Pause here, and answer on the page. Write your reason first, then pick.
+
+Why is the code shaped this way?
+Quiz time. 3 questions. The choices are: Server has no storage, Save beats the restore, or Linter flags sync setState.
+Question 1. Why not read sessionStorage inside the useState initializer, so the first render already has the saved value?
+Question 2. Why does the save effect check restoredKey equals savedKey before calling writeSession?
+Question 3. Why is the restore wrapped in setTimeout(() gives, 0) instead of running straight in the effect?
+Pause here, and answer on the page. Write your reason first, then pick.
+
+Three ways to use one helper.
+Snapshot the UI state. Used on: Upcoming, seasons, catalog. On return: Puts every control back. Saves when: Any watched state changes.
+Show stale, then refresh. Used on: Release table. On return: Shows saved rows, searches again behind them. Saves when: A fresh result arrives.
+Restore, refresh on demand. Used on: Search. On return: Shows saved results; you press Search to ask again. Saves when: A fresh result arrives.
+The release table is the stale-while-revalidate idea, done by hand: "loading cached content right away" while a refresh runs "in a way that doesn't delay the use of the cached response." If that refresh fails, the saved table stays and its label becomes "couldn't refresh." A saved table beats an error message.
+Search doesn't auto-refresh because re-running it queries every search source again. The page shows the age and leaves the call to you. A link that asks for a different query skips the restore and searches.
+
+Transfer: pick the pattern.
+Quiz time. 3 questions. The choices are: Snapshot the UI state, Show stale, then refresh, or Restore, refresh on demand.
+Question 1. Hypothetical: Image Horse's export dialog should remember the format and quality you picked, per tab.
+Question 2. A dashboard panel takes 8 seconds to load prices that change every few minutes. Refreshing it costs nothing.
+Question 3. A report page runs a query that's billed per run. Users often bounce between it and a detail page.
+Pause here, and answer on the page. Write your reason first, then pick.
+
+What to keep an eye on.
+5 MiB of session storage per origin (MDN). Effect today: Big result lists could hit it. Writes then fail quietly and the page starts fresh.
+Expired entries are never deleted. Effect today: They sit in storage until the tab closes. Harmless, but they count toward the 5 MiB.
+One search slot. Effect today: Only the last search is kept, by design.
+JSON.stringify round trip. Effect today: Only plain data survives. A Date comes back as a string; a Map comes back as an empty plain object.
+Tomorrow, without this page: name the four moves, and say which one the demo's gate switch breaks.
+Read next, primary source. Window: sessionStorage, MDN Web DocsShort, and it settles every "does it survive?" question: reloads, restores, new tabs, closed tabs, and the errors it throws.
+
+That's the end of the lesson. The quick reference sheet is linked at the bottom of the page. Bring any questions back to chat.

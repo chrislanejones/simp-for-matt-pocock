@@ -1,4 +1,4 @@
-/* Live page-memory demo. A vanilla copy of BoxHarbor's session-cache helper
+/* Live page-memory demo. A vanilla copy of the lesson's session-cache helper
  * driving a tiny "browse" panel, so a learner can reload, open a new tab, and
  * switch the restore gate off to watch the bug it prevents.
  *
@@ -81,7 +81,7 @@
       writeSession("demo", DEFAULTS);
     }
 
-    // Read after "mount", deferred a tick like the BoxHarbor effects.
+    // Read after "mount", deferred a tick like the app's effects.
     setTimeout(function () {
       var saved = readSession("demo", 6 * HOUR);
       if (saved) {

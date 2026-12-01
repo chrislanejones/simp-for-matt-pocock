@@ -1,13 +1,12 @@
-# Mission: Page Memory (BoxHarbor)
+# Mission: Page Memory
 
 ## Why
 
-Understand how BoxHarbor makes pages keep what they showed when you come back
-(commit `0675667`, `src/lib/session-cache.ts`), well enough to add the same
+Understand how a Next.js media app makes pages keep what they showed when you
+come back (`src/lib/session-cache.ts`), well enough to add the same
 memory to another page, or another app, without re-creating its bugs.
 
-This is the working interpretation of Chris's request, "how was the
-box-harbor persist made," on 11-25-2026. Confirm or revise it next session.
+This is the working interpretation of Chris's request on 11-25-2026. Confirm or revise it next session.
 
 ## Success looks like
 
@@ -20,10 +19,10 @@ box-harbor persist made," on 11-25-2026. Confirm or revise it next session.
 
 - One short lesson, about **20 minutes**, with a live demo and quizzes.
 - Tables for comparisons; short prose for causal reasoning (see [NOTES.md](./NOTES.md)).
-- BoxHarbor is a private repo: quote code on the public page, don't link to it.
+- The example app is private: quote its code, never name or link it.
 
 ## Out of scope
 
-- Server-side persistence (BoxHarbor's SQLite users, sessions and library).
+- Server-side persistence (databases, user sessions).
 - Replacing the helper with a library such as a query cache.
-- Changing BoxHarbor code from this teaching repo.
+- Changing the example app's code from this teaching repo.
